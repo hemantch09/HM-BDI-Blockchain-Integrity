@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+title: "HM-BDI: Hybrid Merkle-Batched Blockchain Data Integrity Framework"
+message: "If you use this software, benchmark datasets, or smart contract in your research, please cite it using the metadata below."
+type: software
+authors:
+  - family-names: Narottam
+    given-names: Chaudhari Hemant
+    affiliation: "Department of Computer Science, Mahakaushal University, Jabalpur, India"
+  - family-names: Nigam
+    given-names: Ankita
+    affiliation: "Department of Computer Science, Mahakaushal University, Jabalpur, India"
+keywords:
+  - blockchain
+  - byzantine-fault-tolerance
+  - pbft
+  - merkle-tree
+  - crypto-erasure
+  - dpdp-act-2023
+  - e-governance
+  - data-integrity
+license: MIT
+repository-code: "https://github.com/hemantch09/HM-BDI-Blockchain-Integrity"
+date-released: "2026-12-21"

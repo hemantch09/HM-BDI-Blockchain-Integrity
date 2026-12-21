@@ -1,0 +1,100 @@
+{
+  "attack_matrix": {
+    "Unprotected RDBMS": {
+      "A1_Insider_Row_Update": {
+        "detected": 0,
+        "total": 20
+      },
+      "A2_Insider_Chain_Rewrite": {
+        "detected": 0,
+        "total": 20
+      },
+      "A3_MITM_Payload_Alter": {
+        "detected": 0,
+        "total": 20
+      },
+      "A4_Replay_Injection": {
+        "detected": 20,
+        "total": 20
+      },
+      "A5_Byzantine_2of7_Fault": {
+        "detected": 0,
+        "total": 20
+      }
+    },
+    "Local Hash-Chain RDBMS": {
+      "A1_Insider_Row_Update": {
+        "detected": 20,
+        "total": 20
+      },
+      "A2_Insider_Chain_Rewrite": {
+        "detected": 0,
+        "total": 20
+      },
+      "A3_MITM_Payload_Alter": {
+        "detected": 20,
+        "total": 20
+      },
+      "A4_Replay_Injection": {
+        "detected": 20,
+        "total": 20
+      },
+      "A5_Byzantine_2of7_Fault": {
+        "detected": 0,
+        "total": 20
+      }
+    },
+    "PoA Blockchain (N=7,B=1)": {
+      "A1_Insider_Row_Update": {
+        "detected": 20,
+        "total": 20
+      },
+      "A2_Insider_Chain_Rewrite": {
+        "detected": 20,
+        "total": 20
+      },
+      "A3_MITM_Payload_Alter": {
+        "detected": 20,
+        "total": 20
+      },
+      "A4_Replay_Injection": {
+        "detected": 20,
+        "total": 20
+      },
+      "A5_Byzantine_2of7_Fault": {
+        "detected": 20,
+        "total": 20
+      }
+    },
+    "HM-BDI PBFT+Merkle (N=7,B=32)": {
+      "A1_Insider_Row_Update": {
+        "detected": 20,
+        "total": 20
+      },
+      "A2_Insider_Chain_Rewrite": {
+        "detected": 20,
+        "total": 20
+      },
+      "A3_MITM_Payload_Alter": {
+        "detected": 20,
+        "total": 20
+      },
+      "A4_Replay_Injection": {
+        "detected": 20,
+        "total": 20
+      },
+      "A5_Byzantine_2of7_Fault": {
+        "detected": 20,
+        "total": 20
+      }
+    }
+  },
+  "dpdp_erasure_validation": {
+    "subject_token_prefix": "97e52017a2a2d9c5",
+    "decryptable_before_erasure": true,
+    "decryptable_after_erasure": false,
+    "merkle_audit_valid_after_erasure": true,
+    "post_erasure_verify_ms": 5.1041,
+    "on_chain_contains_pii": false
+  }
+}

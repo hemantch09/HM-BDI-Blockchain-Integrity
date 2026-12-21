@@ -1,0 +1,12 @@
+{
+  "os": "Linux 6.18.65",
+  "machine": "x86_64",
+  "cpu_model": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+  "cpu_cores": 4,
+  "python_version": "3.12.16",
+  "cryptography_version": "50.0.2",
+  "numpy_version": "2.5.5",
+  "scipy_version": "1.18.1",
+  "pandas_version": "3.1.2",
+  "timestamp_utc": "2026-12-21T05:12:20Z"
+}
