@@ -653,22 +653,40 @@ def build_docx() -> str:
         "We presented <b>HM-BDI</b>, a privacy-compliant hybrid blockchain framework combining off-chain AES-256-GCM encrypted relational storage, RFC 6962 domain-separated Merkle-batch anchoring, Ed25519-authenticated PoA/PBFT consensus, and a companion Solidity settlement contract. Across five reproducible experiments, Merkle batching boosts PBFT throughput 29.9× on loopback (25.6 → 765.4 TPS) and reaches 1,083.0 TPS at <i>B</i> = 64 under 5 ms/hop inter-city delay while reducing on-chain storage by 96.2%–98.4%. Adversarial tests achieve 100% detection/resilience across insider tampering, chain rewriting, MITM alteration, replay injection, and 2-of-7 Byzantine faults, while preserving DPDP Act 2023 §12 erasure compliance and 5.10 ms post-erasure auditability. Future work will benchmark HM-BDI against Hyperledger Fabric v2.5+ and EVM Layer-2 rollups on a multi-cloud Kubernetes testbed, measure Solidity gas costs, and integrate threshold key management and zero-knowledge compliance proofs."
     )
 
-    add_h1("Data and Code Availability")
+    add_h1("Acknowledgments")
+    add_body(
+        f"The authors thank the Department of Computer Science, Mahakaushal University, Jabalpur, for institutional support, and acknowledge the maintainers of the open-source Python cryptographic and scientific ecosystem (<code>cryptography</code>, SQLite, NumPy, SciPy, pandas, Matplotlib, and <code>python-docx</code>) as well as public technical and policy specifications—including IETF RFC 6962 {cite('laurie2013rfc6962')}, MeitY’s National Strategy on Blockchain {cite('meity2021nsb')}, and India’s DPDP Act, 2023 {cite('india2023dpdp')}—that enabled this reproducible study.",
+        indent=False, size=8.0, space_after=2.8,
+    )
+
+    add_h1("Funding")
+    add_body("This research received no external funding.", indent=False, size=8.0, space_after=2.8)
+
+    add_h1("Author Contributions")
+    add_body(
+        "Conceptualization, methodology, software implementation (multi-node PoA/PBFT engine, cryptographic utilities, companion Solidity contract, and benchmarking harness), experimental execution, formal statistical analysis, visualization, and writing—original draft preparation were performed by the first author (C. H. Narottam). Supervision, conceptual guidance, methodology validation, interpretation of results, and writing—review and editing were carried out by the second author (A. Nigam). All authors have read and approved the final version of the manuscript.",
+        indent=False, size=8.0, space_after=2.8,
+    )
+
+    add_h1("Data Availability Statement")
     p_data = add_body(
-        "To support transparent peer review and full reproducibility, the complete HM-BDI implementation, companion smart contract, raw benchmark outputs, and manuscript build scripts are openly hosted under the MIT License at ",
-        indent=False, size=8.1, space_after=4.0,
+        "The synthetic workload generator, raw experimental CSV/JSON benchmark logs, inferential statistical scripts, 300-DPI figure generators, companion Solidity <code>^0.8.20</code> contract (<code>contracts/DataIntegrityLedger.sol</code>), automated CI tests (<code>tests/test_smoke.py</code>), and manuscript build files generated during this study are publicly available under the MIT License in the project repository: ",
+        indent=False, size=8.0, space_after=2.8,
     )
     add_hyperlink(
         p_data,
         "https://github.com/hemantch09/HM-BDI-Blockchain-Integrity",
         "https://github.com/hemantch09/HM-BDI-Blockchain-Integrity",
-        size=7.7,
+        size=7.6,
     )
     add_rich_runs(
         p_data,
-        ". Reviewers can inspect the multi-node PoA/PBFT engine (<code>src/blockchain_node.py</code>), cryptographic primitives (<code>src/crypto_utils.py</code>), Solidity contract (<code>contracts/DataIntegrityLedger.sol</code>), raw CSV/JSON results and statistics (<code>results/</code>), and automated CI test suite (<code>tests/test_smoke.py</code>).",
-        base_size=8.1,
+        ". No real citizen or personal data were collected or used; all experimental payloads are deterministically generated synthetic records.",
+        base_size=8.0,
     )
+
+    add_h1("Conflicts of Interest")
+    add_body("The authors declare no conflict of interest.", indent=False, size=8.0, space_after=3.5)
 
     add_h1("References")
     assert len(cite_order) == len(REFS_IEEE), f"Unused refs: {set(REFS_IEEE) - set(cite_order)}"

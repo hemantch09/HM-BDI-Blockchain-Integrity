@@ -312,8 +312,20 @@ This paper presented \textbf{HM-BDI}, a privacy-compliant hybrid blockchain fram
 
 Future work will deploy HM-BDI on a geo-distributed multi-cloud Kubernetes testbed comparing our engine directly against Hyperledger Fabric v2.5+ (Raft/BFT) and EVM Layer-2 rollups, benchmark gas consumption for \texttt{DataIntegrityLedger.sol}, integrate threshold key management for decentralized crypto-erasure, and explore zero-knowledge succinct proofs for privacy-preserving regulatory compliance queries.
 
-\section*{Data and Code Availability}
-To support transparent peer review and full reproducibility, the complete HM-BDI implementation, companion smart contract, raw benchmark outputs, and manuscript build scripts are openly hosted under the MIT License at \url{https://github.com/hemantch09/HM-BDI-Blockchain-Integrity}. Specifically, reviewers can inspect: (i)~the multi-node TCP PoA/PBFT engine and cryptographic primitives (\texttt{src/blockchain\_node.py}, \texttt{src/crypto\_utils.py}); (ii)~the companion Solidity~\texttt{\^{}0.8.20} contract (\texttt{contracts/DataIntegrityLedger.sol}); (iii)~raw experimental CSV/JSON logs and inferential statistics (\texttt{results/}); and (iv)~automated unit/integration tests and GitHub Actions CI (\texttt{tests/test\_smoke.py}, \texttt{.github/workflows/ci.yml}).
+\section*{Acknowledgments}
+The authors thank the Department of Computer Science, Mahakaushal University, Jabalpur, for institutional support, and acknowledge the maintainers of the open-source Python cryptographic and scientific ecosystem (\texttt{cryptography}, SQLite, NumPy, SciPy, pandas, Matplotlib, and \texttt{python-docx}) as well as public technical and policy specifications---including IETF RFC~6962 \cite{laurie2013rfc6962}, MeitY's National Strategy on Blockchain \cite{meity2021nsb}, and India's DPDP Act, 2023 \cite{india2023dpdp}---that enabled this reproducible study.
+
+\section*{Funding}
+This research received no external funding.
+
+\section*{Author Contributions}
+Conceptualization, methodology, software implementation (multi-node PoA/PBFT engine, cryptographic utilities, companion Solidity contract, and benchmarking harness), experimental execution, formal statistical analysis, visualization, and writing---original draft preparation were performed by the first author (C.~H.~Narottam). Supervision, conceptual guidance, methodology validation, interpretation of results, and writing---review and editing were carried out by the second author (A.~Nigam). All authors have read and approved the final version of the manuscript.
+
+\section*{Data Availability Statement}
+The synthetic workload generator, raw experimental CSV/JSON benchmark logs, inferential statistical scripts, 300-DPI figure generators, companion Solidity~\texttt{\^{}0.8.20} contract (\texttt{contracts/DataIntegrityLedger.sol}), automated CI tests (\texttt{tests/test\_smoke.py}), and manuscript build files generated during this study are publicly available under the MIT License in the project repository: \url{https://github.com/hemantch09/HM-BDI-Blockchain-Integrity}. No real citizen or personal data were collected or used; all experimental payloads are deterministically generated synthetic records.
+
+\section*{Conflicts of Interest}
+The authors declare no conflict of interest.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}

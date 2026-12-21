@@ -71,6 +71,19 @@
   a:hover {
     text-decoration: underline;
   }
+  .decl-block {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .decl-block h2 {
+    margin: 5.5pt 0 2pt 0;
+  }
+  .decl-block p {
+    text-indent: 0;
+    font-size: 7.85pt;
+    line-height: 1.16;
+    margin: 0 0 2.5pt 0;
+  }
   .two-col {
     column-count: 2;
     column-gap: 0.22in;
@@ -431,9 +444,17 @@
   <h2>VII. Conclusion and Future Work</h2>
   <p>We presented <b>HM-BDI</b>, a privacy-compliant hybrid blockchain framework combining off-chain AES-256-GCM encrypted relational storage, RFC 6962 domain-separated Merkle-batch anchoring, Ed25519-authenticated PoA/PBFT consensus, and a companion Solidity settlement contract. Across five reproducible experiments, Merkle batching boosts PBFT throughput 29.9× on loopback (25.6 → 765.4 TPS) and reaches 1,083.0 TPS at <i>B</i> = 64 under 5 ms/hop inter-city delay while reducing on-chain storage by 96.2%–98.4%. Adversarial tests achieve 100% detection/resilience across insider tampering, chain rewriting, MITM alteration, replay injection, and 2-of-7 Byzantine faults, while preserving DPDP Act 2023 §12 erasure compliance and 5.10 ms post-erasure auditability. Future work will benchmark HM-BDI against Hyperledger Fabric v2.5+ and EVM Layer-2 rollups on a multi-cloud Kubernetes testbed, measure Solidity gas costs, and integrate threshold key management and zero-knowledge compliance proofs.</p>
 
-  <div style="break-inside:avoid; page-break-inside:avoid;">
-  <h2>Data and Code Availability</h2>
-  <p style="text-indent:0; font-size:8.0pt; line-height:1.18;">To support transparent peer review and full reproducibility, the complete HM-BDI implementation, companion smart contract, raw benchmark outputs, and manuscript build scripts are openly hosted under the MIT License at <a href="https://github.com/hemantch09/HM-BDI-Blockchain-Integrity" style="word-break:normal; white-space:nowrap;">https://github.com/hemantch09/HM-BDI-Blockchain-Integrity</a>. Reviewers can inspect the multi-node PoA/PBFT engine (<code>src/blockchain_node.py</code>), cryptographic primitives (<code>src/crypto_utils.py</code>), Solidity contract (<code>contracts/DataIntegrityLedger.sol</code>), raw CSV/JSON results (<code>results/</code>), and automated CI tests (<code>tests/test_smoke.py</code>).</p>
+  <div class="decl-block">
+    <h2>Acknowledgments</h2>
+    <p>The authors thank the Department of Computer Science, Mahakaushal University, Jabalpur, for institutional support, and acknowledge the maintainers of the open-source ecosystem (<code>cryptography</code>, SQLite, NumPy, SciPy, pandas, Matplotlib, and <code>python-docx</code>) and public standards—IETF RFC 6962 [12], MeitY’s National Strategy on Blockchain [1], and India’s DPDP Act, 2023 [8]—that enabled this reproducible study.</p>
+    <h2>Funding</h2>
+    <p>This research received no external funding.</p>
+    <h2>Author Contributions</h2>
+    <p>Conceptualization, methodology, software implementation (multi-node PoA/PBFT engine, cryptographic utilities, companion Solidity contract, and benchmarking harness), experimental execution, formal statistical analysis, visualization, and writing—original draft preparation were performed by the first author (C. H. Narottam). Supervision, conceptual guidance, methodology validation, interpretation of results, and writing—review and editing were carried out by the second author (A. Nigam). All authors have read and approved the final version of the manuscript.</p>
+    <h2>Data Availability Statement</h2>
+    <p>The synthetic workload generator, raw experimental CSV/JSON benchmark logs, inferential statistical scripts, figure generators, companion Solidity contract (<code>contracts/DataIntegrityLedger.sol</code>), automated CI tests (<code>tests/test_smoke.py</code>), and manuscript build files generated during this study are publicly available under the MIT License in the project repository: <a href="https://github.com/hemantch09/HM-BDI-Blockchain-Integrity" style="word-break:normal;">https://github.com/hemantch09/HM-BDI-Blockchain-Integrity</a>. No real citizen or personal data were collected or used; all experimental payloads are deterministically generated synthetic records.</p>
+    <h2>Conflicts of Interest</h2>
+    <p>The authors declare no conflict of interest.</p>
   </div>
 
   <h2>References</h2>
