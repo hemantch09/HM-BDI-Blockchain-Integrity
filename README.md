@@ -5,10 +5,10 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](requirements.txt)
 [![Solidity ^0.8.20](https://img.shields.io/badge/solidity-%5E0.8.20-363636.svg)](contracts/DataIntegrityLedger.sol)
 
-Complete reproducible implementation, empirical benchmarking datasets, 300-DPI IEEE figures, and manuscript files (`.docx`, `.pdf`, `.tex`, `.bib`) for:
+Complete reproducible implementation, empirical benchmarking datasets, 300-DPI figures, Elsevier *Computers and Electrical Engineering* submission package, and archival IEEE manuscript files (`.docx`, `.pdf`, `.tex`, `.bib`) for:
 
 > **“HM-BDI: A Privacy-Compliant Hybrid Merkle-Batched Blockchain Framework for Tamper-Evident Digital Data Transactions”**  
-> Chaudhari Hemant Narottam and Ankita Nigam — Department of Computer Science, Mahakaushal University, Jabalpur, India.
+> Hemant Narottam Chaudhari (`hemantch09@gmail.com`) and Ankita Nigam (`ankitanigam81@gmail.com`), Department of Computer Science and Engineering, Mahakaushal University, Jabalpur, Madhya Pradesh, India.
 
 ---
 
@@ -32,15 +32,26 @@ blockchain-integrity-research/
 │   ├── tamper_suite.py               # Adversarial attack suite (A1–A5) + DPDP §12 erasure test
 │   ├── benchmark.py                  # Full 5-experiment reproducible benchmark harness
 │   ├── stats_analysis.py             # Parametric & non-parametric inferential statistics
-│   ├── generate_figures.py           # 300-DPI IEEE figure generator (PNG + PDF)
-│   ├── build_ieee_pdf.py             # IEEE two-column HTML + PDF builder
-│   ├── build_ieee_docx.py            # IEEE two-column Word (.docx) builder
+│   ├── generate_figures.py           # 300-DPI figures (PNG + PDF)
+│   ├── build_elsevier_submission.py  # Elsevier Computers and Electrical Engineering submission builder
+│   ├── build_ieee_pdf.py             # Archival IEEE two-column HTML + PDF builder
+│   ├── build_ieee_docx.py            # Archival IEEE two-column Word (.docx) builder
 │   └── check_bib.py                  # Automated 1-to-1 LaTeX vs BibTeX citation checker
 ├── tests/
 │   └── test_smoke.py                 # Unit & integration tests
 ├── results/                          # Raw CSV/JSON outputs + statistical_report.json
-├── figures/                          # 5 publication-grade IEEE figures (PNG + PDF)
-└── paper/
+├── figures/                          # 5 publication-grade figures (PNG + PDF)
+├── elsevier_submission/              # Submission-ready Elsevier package (Computers and Electrical Engineering)
+│   ├── HM-BDI_Elsevier_Manuscript.docx
+│   ├── HM-BDI_Elsevier_Manuscript.pdf
+│   ├── HM-BDI_Elsevier_Manuscript.tex
+│   ├── references.bib
+│   ├── Highlights.docx / .txt
+│   ├── Cover_Letter.docx / .txt
+│   ├── Title_Page.docx
+│   ├── Declaration_of_Competing_Interests.docx
+│   └── SUBMISSION_CHECKLIST.md
+└── paper/                            # Archival IEEE preprint version
     ├── HM-BDI_IEEE_Paper.docx        # Editable IEEE two-column Word manuscript
     ├── ieee_paper.pdf                # Compiled 5-page IEEE two-column PDF
     ├── ieee_paper.tex                # Overleaf/journal-ready IEEEtran LaTeX source

@@ -3,12 +3,14 @@ title: "HM-BDI: Hybrid Merkle-Batched Blockchain Data Integrity Framework"
 message: "If you use this software, benchmark datasets, or smart contract in your research, please cite it using the metadata below."
 type: software
 authors:
-  - family-names: Narottam
-    given-names: Chaudhari Hemant
-    affiliation: "Department of Computer Science, Mahakaushal University, Jabalpur, India"
+  - family-names: Chaudhari
+    given-names: Hemant Narottam
+    email: hemantch09@gmail.com
+    affiliation: "Department of Computer Science and Engineering, Mahakaushal University, Jabalpur, Madhya Pradesh, India"
   - family-names: Nigam
     given-names: Ankita
-    affiliation: "Department of Computer Science, Mahakaushal University, Jabalpur, India"
+    email: ankitanigam81@gmail.com
+    affiliation: "Department of Computer Science and Engineering, Mahakaushal University, Jabalpur, Madhya Pradesh, India"
 keywords:
   - blockchain
   - byzantine-fault-tolerance

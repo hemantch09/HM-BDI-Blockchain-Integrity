@@ -1,0 +1,32 @@
+Date: December 2026
+
+To,
+The Editor-in-Chief,
+Computers and Electrical Engineering
+Elsevier Ltd
+
+Subject: Submission of Original Research Manuscript entitled "HM-BDI: A Privacy-Compliant Hybrid Merkle-Batched Blockchain Framework for Tamper-Evident Digital Data Transactions"
+
+Dear Editor-in-Chief,
+
+We are pleased to submit our original research manuscript titled "HM-BDI: A Privacy-Compliant Hybrid Merkle-Batched Blockchain Framework for Tamper-Evident Digital Data Transactions" for consideration as an Original Research Article in Computers and Electrical Engineering.
+
+Public digital infrastructure platforms such as land registries, electronic health record audit systems, and direct benefit transfer ledgers depend on centralized relational databases that remain exposed to privileged insider modification. Directly placing full application payloads onto a blockchain limits throughput, inflates ledger storage, and conflicts with statutory erasure rights under India's Digital Personal Data Protection (DPDP) Act, 2023. Our paper presents HM-BDI, a hybrid architecture that keeps encrypted records off-chain using per-subject AES-256-GCM keys while anchoring compact RFC 6962 Merkle roots across an independent multi-node PoA and PBFT validator quorum.
+
+Across five seed-controlled experiments with isolated per-node SQLite replicas and synthetic e-governance workloads (30 trials per timing configuration), Merkle batching raised PBFT throughput 29.9 times on loopback (25.6 to 765.4 TPS) and reached 1,083.0 TPS at batch size 64 under simulated inter-city latency (5 ms/hop), lowering on-chain storage by up to 98.4%. Adversarial tests resisted or detected all five evaluated attack vectors across 20 trials each, and post-erasure Merkle verification succeeded in 5.10 ms after key destruction. We also disclose clearly that the companion Solidity contract (DataIntegrityLedger.sol) is a proposed settlement interface that was not compiled or gas-profiled in our local test container. All source code, raw benchmark datasets, and verification scripts are openly available under the MIT License at https://github.com/hemantch09/HM-BDI-Blockchain-Integrity.
+
+This manuscript fits the scope of Computers and Electrical Engineering because it addresses distributed systems engineering, cryptographic data integrity, Byzantine fault-tolerant consensus performance, and privacy-compliant storage architecture.
+
+We confirm that this work is original, has not been published previously, and is not under consideration by any other journal. Both authors have read and approved the final manuscript, agree with its submission, and declare no competing financial or personal interests. This research received no external funding.
+
+Thank you for your time and editorial consideration. We look forward to your response.
+
+Sincerely,
+
+Hemant Narottam Chaudhari (Corresponding Author)
+Department of Computer Science and Engineering, Mahakaushal University, Jabalpur, Madhya Pradesh, India
+E-mail: hemantch09@gmail.com
+
+Dr. Ankita Nigam (Co-author)
+Department of Computer Science and Engineering, Mahakaushal University, Jabalpur, Madhya Pradesh, India
+E-mail: ankitanigam81@gmail.com

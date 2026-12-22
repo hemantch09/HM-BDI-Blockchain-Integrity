@@ -1,0 +1,7 @@
+Highlights
+
+- Hybrid storage keeps encrypted records off-chain with compact Merkle roots on-chain.
+- Batching raises Byzantine consensus throughput nearly thirtyfold on local loopback.
+- Batching reduces per-record ledger storage by more than ninety-six percent.
+- Key zeroization supports data erasure while keeping audit proofs verifiable.
+- Testing across five attack classes detected every tamper and fault attempt.
