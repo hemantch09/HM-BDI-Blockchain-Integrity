@@ -76,35 +76,37 @@ def build_html() -> str:
 
 <div class="two-col">
   <div class="abstract-box">
-    <p><span class="abs-lead">Abstract</span>—High-stakes digital governance and enterprise ecosystems—such as land registries, electronic health record (EHR) audit logs, and direct benefit transfer (DBT) welfare systems—rely on centralized relational databases that remain vulnerable to privileged insider tampering, single points of failure, and opaque post-incident forensics. Conversely, naïve per-transaction blockchain designs suffer from low throughput, high storage overhead, and statutory incompatibility with data-erasure mandates such as Section 12 of India’s Digital Personal Data Protection (DPDP) Act, 2023. This paper presents <b>HM-BDI</b> (Hybrid Merkle-Batched Blockchain Data Integrity), a privacy-compliant architecture that decouples off-chain encrypted relational storage from on-chain cryptographic anchoring. HM-BDI combines per-subject AES-256-GCM authenticated encryption (enabling crypto-erasure via key zeroization), RFC 6962 domain-separated binary Merkle trees (<code>0x00</code> leaf / <code>0x01</code> internal node) for batch aggregation, Ed25519-authenticated multi-node consensus (PoA and three-phase PBFT), and a companion Solidity smart contract (<code>DataIntegrityLedger.sol</code>) for EVM settlement. We evaluate HM-BDI across five controlled, seed-reproducible experiments using independent TCP validator processes with isolated SQLite replicas under synthetic Indian e-governance workloads (<i>n</i> = 30 trials per configuration). Results show that Merkle batching (<i>B</i> = 32) boosts PBFT write throughput 29.9× (from 25.6 ± 1.9 to 765.4 ± 57.8 TPS; Welch’s <i>t</i>(29.06) = 70.08, <i>p</i> &lt; 10<sup>−33</sup>, Cohen’s <i>d</i> = 18.09) and reduces on-chain storage by 96.2% (from 445.7 to 17.1 bytes/record), while scaling to 1,083.0 TPS (8.5 bytes/record, 192-byte proof) at <i>B</i> = 64 under simulated inter-city latency (5 ms/hop). Adversarial testing confirms 100% detection/resilience across insider modification, full-chain rewrite, man-in-the-middle alteration, replay injection, and 2-of-7 Byzantine faults, while preserving post-erasure Merkle audit validity in 5.10 ms. Complete source code, smart contract, and raw experimental datasets are openly available at <a href="https://github.com/hemantch09/HM-BDI-Blockchain-Integrity">https://github.com/hemantch09/HM-BDI-Blockchain-Integrity</a>.</p>
-    <p class="keywords"><span class="abs-lead">Index Terms</span>—Blockchain, Byzantine fault tolerance, crypto-erasure, data integrity, DPDP Act 2023, e-governance, Merkle tree, PBFT, privacy compliance, proof-of-authority.</p>
+    <p><span class="abs-lead">Abstract.</span> Centralized relational databases still underpin land registries, electronic health record (EHR) audit logs, and direct benefit transfer (DBT) welfare systems. They provide low write latency and ACID guarantees, yet they concentrate administrative privilege inside a single failure domain where a compromised administrator can alter records without external detection. Replacing the database directly with a per-transaction blockchain solves unilateral modification, but write throughput falls sharply, ledger storage grows linearly with payload size, and strict immutability conflicts with erasure duties such as Section 12 of India’s Digital Personal Data Protection (DPDP) Act, 2023. This paper presents <b>HM-BDI</b> (Hybrid Merkle-Batched Blockchain Data Integrity), an architecture that keeps encrypted application records off-chain in a relational store while anchoring compact batch commitments across a permissioned validator quorum. Each data principal’s off-chain payload is encrypted with a dedicated AES-256-GCM key to support crypto-erasure via key zeroization. Record digests are aggregated using RFC 6962 domain-separated binary Merkle trees (<code>0x00</code> leaf and <code>0x01</code> internal-node prefixes) and committed by Ed25519-authenticated Proof-of-Authority (PoA) or three-phase PBFT validators over TCP. A companion Solidity contract (<code>DataIntegrityLedger.sol</code>) specifies an optional EVM settlement interface that was not executed in local gas benchmarks. We tested the multi-node Python prototype across five seed-controlled experiments with isolated per-node SQLite replicas and synthetic Indian e-governance payloads (<i>n</i> = 30 trials per configuration). At batch size <i>B</i> = 32 on loopback, PBFT throughput rose 29.9× from 25.6 ± 1.9 to 765.4 ± 57.8 TPS (Welch’s <i>t</i>(29.06) = 70.08, <i>p</i> &lt; 10<sup>−33</sup>, Cohen’s <i>d</i> = 18.09) and validator storage fell by 96.2% (from 445.7 to 17.1 bytes/record). Under 5 ms/hop simulated inter-city delay at <i>B</i> = 64, throughput reached 1,083.0 TPS at 8.5 bytes/record with 192-byte inclusion proofs. Across 20 trials per attack vector, the consortium resisted or detected insider row edits, full local chain rewrites, in-transit payload alterations, replay submissions, and 2-of-7 Byzantine validator faults. Post-erasure Merkle inclusion verification still succeeded in 5.10 ms after key destruction. Code and raw data are published at <a href="https://github.com/hemantch09/HM-BDI-Blockchain-Integrity">https://github.com/hemantch09/HM-BDI-Blockchain-Integrity</a>.</p>
+    <p class="keywords"><span class="abs-lead">Index Terms:</span> Blockchain, Byzantine fault tolerance, crypto-erasure, data integrity, DPDP Act 2023, e-governance, Merkle tree, PBFT, privacy compliance, proof-of-authority.</p>
   </div>
 
   <h2>I. Introduction</h2>
-  <p class="dropcap">Digital public infrastructure (DPI) platforms in India and globally increasingly mediate high-value records including land parcel mutations, longitudinal electronic health records (EHRs), and public welfare Direct Benefit Transfers (DBTs) {cite("meity2021nsb")}. Although modern relational database management systems (RDBMS) deliver exceptional write throughput and ACID semantics, centralized architectures concentrate administrative privilege within a single failure and trust boundary. A compromised or malicious database administrator (DBA) can execute unauthorized <code>UPDATE</code> statements, truncate local audit tables, or—even in locally hash-chained logs—recompute every subsequent digest undetected unless the chain state is anchored to an independent quorum {cite("siddiqi2021logging", "morillo2025logging")}.</p>
-  <p>Blockchain technology offers a decentralized alternative grounded in cryptographic chaining, replicated state machines, and consensus protocols {cite("nakamoto2008bitcoin", "androulaki2018fabric")}. Yet empirical evaluations consistently demonstrate that storing full transactional payloads directly on-chain introduces severe throughput bottlenecks, linear storage inflation, and confirmation-latency penalties relative to traditional databases {cite("dinh2017blockbench", "khan2025scalability")}. Moreover, strict ledger immutability creates a well-documented legal friction with statutory privacy regimes granting individuals the right to correction and erasure—including the EU GDPR and Section 12 of India’s Digital Personal Data Protection (DPDP) Act, 2023 {cite("india2023dpdp", "zafar2025reconciling")}.</p>
-  <p>Our prior preliminary studies explored blockchain’s quantitative security characteristics using a single-process private Ethereum simulator (Ganache) {cite("chaudhari2026quant")} and examined socio-technical adoption barriers through semi-structured practitioner interviews {cite("chaudhari2026qual")}. While those studies established initial feasibility and highlighted institutional, legal, and cultural hurdles, critical methodological gaps remained: (i) single-process emulation cannot faithfully reproduce independent validator failures or Byzantine quorum dynamics; (ii) per-transaction confirmation latency and block consensus time must be formally decoupled to avoid reporting contradictions; (iii) complete inferential statistics (confidence intervals, effect sizes, non-parametric tests, and node-count regressions) are essential for reproducibility; and (iv) immutability must be reconciled technically with DPDP Act 2023 erasure obligations.</p>
-  <p>To address these gaps, this paper introduces and empirically evaluates <b>HM-BDI</b> (Hybrid Merkle-Batched Blockchain Data Integrity). The principal contributions are fourfold:</p>
+  <p class="dropcap">Public digital infrastructure increasingly carries records whose integrity affects property ownership, clinical accountability, and fiscal disbursement {cite("meity2021nsb")}. Relational database management systems (RDBMS) handle these workloads efficiently, yet they place read, write, and logging authority inside one operational perimeter. A malicious or compromised database administrator can issue direct <code>UPDATE</code> commands against historical rows or truncate audit logs. Even when rows are chained locally using cryptographic hashes, an attacker holding write access to the database host can modify a row and recompute every downstream digest without leaving a mismatch unless the chain state is anchored externally across independent parties {cite("siddiqi2021logging", "morillo2025logging")}.</p>
+  <p>Distributed ledgers remove that single point of administrative control through replication, authenticated messaging, and deterministic consensus {cite("nakamoto2008bitcoin", "androulaki2018fabric")}. In practice, placing full application records on-chain carries substantial engineering penalties. Transaction throughput drops well below centralized OLTP engines, and every validator must replicate the growing payload history {cite("dinh2017blockbench", "khan2025scalability")}. Legal compliance adds another constraint. Append-only storage resists the correction and erasure rights mandated by modern privacy statutes, including the EU GDPR and Section 12 of India’s Digital Personal Data Protection (DPDP) Act, 2023 {cite("india2023dpdp", "zafar2025reconciling")}.</p>
+  <p>Two earlier studies from our group examined adjacent facets of this problem. One measured a single-process private Ethereum simulator (Ganache) {cite("chaudhari2026quant")}, and the other conducted semi-structured interviews with 15 practitioners about institutional and legal barriers to blockchain adoption {cite("chaudhari2026qual")}. Four methodological weaknesses limited those preliminary outputs. First, single-process emulation cannot reproduce independent validator crashes or conflicting Byzantine votes. Second, the earlier quantitative report cited transaction latency (320 ms) shorter than block consensus time (1.8 s) without distinguishing amortized per-record cost from end-to-end finality. Third, several promised statistical checks were omitted, leaving out confidence intervals, effect sizes, non-parametric tests, and node-count regressions. Fourth, regulatory erasure obligations were discussed qualitatively rather than solved in an executable architecture.</p>
+  <p>This paper introduces HM-BDI (Hybrid Merkle-Batched Blockchain Data Integrity) and evaluates a working multi-node prototype built to close those gaps. Our specific contributions are:</p>
   <ol>
-    <li><b>Privacy-Compliant Hybrid Architecture:</b> A four-layer design coupling an off-chain encrypted relational store (SQLite WAL mode with per-subject AES-256-GCM key vault for DPDP §12 crypto-erasure) with a multi-node permissioned ledger anchored via RFC 6962 domain-separated Merkle roots {cite("laurie2013rfc6962")}.</li>
-    <li><b>Multi-Node Prototype and Companion EVM Contract:</b> Independent TCP validator processes with isolated per-node ledger replicas and Ed25519 signatures supporting Proof-of-Authority (PoA) and three-phase Practical Byzantine Fault Tolerance (PBFT) {cite("castro1999pbft")}, alongside a companion Solidity <code>^0.8.20</code> settlement contract (<code>DataIntegrityLedger.sol</code>) with RBAC, on-chain proof verification, and non-PII erasure tombstones.</li>
-    <li><b>Rigorous Multi-Experiment Benchmarking:</b> Five seed-controlled experiments (<i>n</i> = 30 trials per configuration) covering loopback and simulated inter-city RTT (5 ms/hop), node counts <i>N</i> ∈ {{4, 7, 10}}, and batch sizes <i>B</i> ∈ {{1, 4, 8, 16, 32, 64}}, reporting both parametric and non-parametric inferential statistics with 95% confidence intervals and effect sizes.</li>
-    <li><b>Adversarial and Compliance Validation:</b> Evaluation of six concrete threat scenarios—including privileged insider full-chain rewrite, man-in-the-middle alteration, replay injection, 2-of-7 Byzantine equivocation, and post-erasure auditability—demonstrating 100% integrity protection with zero PII stored on-chain.</li>
+    <li>A four-layer hybrid design that keeps encrypted e-governance records in an off-chain SQLite (WAL mode) database with per-subject AES-256-GCM crypto-erasure while committing only 32-byte RFC 6962 domain-separated Merkle roots to a permissioned consortium ledger {cite("laurie2013rfc6962")}.</li>
+    <li>An executable multi-node TCP validator engine using isolated per-node SQLite replicas and Ed25519 message authentication for both Proof-of-Authority (PoA) and three-phase PBFT {cite("castro1999pbft")}, paired with a proposed Solidity <code>^0.8.20</code> settlement contract (<code>DataIntegrityLedger.sol</code>) that specifies role-based access control, on-chain proof verification, and non-PII erasure tombstones.</li>
+    <li>Five seed-controlled benchmark suites (<i>n</i> = 30 trials per timing configuration) spanning loopback and 5 ms/hop inter-city RTT emulation, validator counts <i>N</i> ∈ {{4, 7, 10}}, batch sizes <i>B</i> ∈ {{1, 4, 8, 16, 32, 64}}, and live TCP node disconnections, analyzed with both parametric and distribution-free inferential statistics.</li>
+    <li>Empirical validation of five attack vectors alongside a DPDP §12 crypto-erasure workflow, verifying that zero personal data enters the ledger and that post-erasure Merkle inclusion checks remain intact.</li>
   </ol>
+
+  <p>The paper proceeds as follows. Section II surveys prior systems, Merkle logging, and data-protection research. Section III defines the HM-BDI architecture, threat model, and cryptographic constructions. Section IV documents the testbed, formal metrics, and statistical protocol. Section V presents experimental findings, Section VI examines practical trade-offs and validity threats, and Section VII concludes.</p>
 
   <h2>II. Related Work</h2>
   <h3>A. Consensus Protocols and Permissioned Ledgers</h3>
-  <p>Bitcoin introduced permissionless Proof-of-Work (PoW) consensus, whose throughput and energy constraints motivated subsequent security–performance modeling {cite("nakamoto2008bitcoin", "gervais2016pow")}. For enterprise and e-governance deployments where participants are known and legally accountable, Wüst and Gervais {cite("wust2018need")} argue that permissioned distributed ledgers often provide the optimal trust–efficiency trade-off. Crash-fault-tolerant (CFT) protocols such as Raft {cite("ongaro2014raft")} tolerate <i>f</i> &lt; <i>N</i>/2 silent node failures with low message complexity, whereas Practical Byzantine Fault Tolerance (PBFT) {cite("castro1999pbft")} tolerates <i>f</i> &lt; <i>N</i>/3 arbitrary (malicious or equivocating) validators through three authenticated voting rounds (Pre-Prepare, Prepare, Commit).</p>
-  <p>Hyperledger Fabric pioneered an execute–order–validate architecture supporting pluggable ordering services and modular membership service providers {cite("androulaki2018fabric")}. Subsequent empirical studies such as Thakkar <i>et al.</i> {cite("thakkar2018fabricperf")} and Dinh <i>et al.</i> {cite("dinh2017blockbench")} (BLOCKBENCH) established standardized benchmarking dimensions—throughput, latency, scalability, and fault tolerance—showing that permissioned blockchains trail centralized databases in raw OLTP throughput. Recently, Khan <i>et al.</i> {cite("khan2025scalability")} compared Hyperledger Fabric v2.5 and private Ethereum (Geth) across 2–16 peers, confirming Fabric’s superior write throughput while highlighting consensus overhead as the primary scaling bottleneck.</p>
+  <p>Bitcoin paired Proof-of-Work (PoW) consensus with a public peer-to-peer ledger, prompting formal analyses of propagation delay, fork rates, and energy expenditure {cite("nakamoto2008bitcoin", "gervais2016pow")}. When consortium members hold verified identities and legal accountability, Wüst and Gervais {cite("wust2018need")} note that permissioned ledgers often fit the operational trust model more closely than open mining networks. Crash-fault-tolerant (CFT) protocols like Raft {cite("ongaro2014raft")} survive up to <i>f</i> &lt; <i>N</i>/2 silent node failures with linear messaging overhead. Practical Byzantine Fault Tolerance (PBFT) {cite("castro1999pbft")} handles up to <i>f</i> &lt; <i>N</i>/3 arbitrary or malicious replicas through three authenticated voting phases (Pre-Prepare, Prepare, and Commit), trading higher message complexity for safety under equivocation.</p>
+  <p>In enterprise engineering, Hyperledger Fabric adopted an execute-order-validate pipeline with modular membership services and pluggable ordering {cite("androulaki2018fabric")}. Benchmarking frameworks such as BLOCKBENCH {cite("dinh2017blockbench")} and Fabric characterization studies {cite("thakkar2018fabricperf")} established latency, throughput, scalability, and fault tolerance as core evaluation axes. Those studies repeatedly observed that permissioned blockchains lag centralized databases on general OLTP write rates. More recently, Khan <i>et al.</i> {cite("khan2025scalability")} evaluated Hyperledger Fabric v2.5 against private Ethereum (Geth) across 2–16 peers and attributed much of the remaining gap to consensus coordination overhead.</p>
 
   <h3>B. Merkle Aggregation and Tamper-Evident Logging</h3>
-  <p>Hash-chained and Merkle-authenticated logs reduce trust in centralized logging hosts. IETF RFC 6962 {cite("laurie2013rfc6962")} standardized append-only SHA-256 Merkle hash trees with explicit domain separation (<code>0x00</code> for leaves, <code>0x01</code> for interior nodes) to eliminate second-preimage structural ambiguity. Kuznetsov <i>et al.</i> {cite("kuznetsov2024merkle")} formalized probabilistic data falsification bounds in Merkle trees, demonstrating how hash length and tree depth govern integrity guarantees. In applied security domains, Siddiqi <i>et al.</i> {cite("siddiqi2021logging")} designed tamper-evident contextual logging for healthcare devices, while Morillo Reina and Mateo Sanguino {cite("morillo2025logging")} evaluated blockchain-backed event logs against insider alteration. Comprehensive surveys by Casino <i>et al.</i> {cite("casino2019slr")} and Li <i>et al.</i> {cite("li2020security")} further identify healthcare, supply chains, and public registries as prime targets for verifiable audit trails.</p>
+  <p>Cryptographic log structures reduce reliance on trusted storage hosts. RFC 6962 {cite("laurie2013rfc6962")} defined append-only SHA-256 Merkle hash trees with explicit one-byte prefixes (<code>0x00</code> for leaf entries, <code>0x01</code> for interior nodes) to stop second-preimage attacks that confuse internal nodes with leaves. Kuznetsov <i>et al.</i> {cite("kuznetsov2024merkle")} analyzed data falsification probabilities in Merkle trees as a function of digest width and path length. In applied security, Siddiqi <i>et al.</i> {cite("siddiqi2021logging")} constructed tamper-evident contextual logging for wearable medical sensors, while Morillo Reina and Mateo Sanguino {cite("morillo2025logging")} tested blockchain-backed logging against insider tampering. Literature reviews by Casino <i>et al.</i> {cite("casino2019slr")} and Li <i>et al.</i> {cite("li2020security")} repeatedly identify healthcare records, supply chains, and land registries as domains where auditability outweighs raw write speed.</p>
 
   <h3>C. Privacy Regulation and Crypto-Erasure</h3>
-  <p>Storing raw personal data on immutable ledgers conflicts with statutory erasure rights. Early work by Zyskind <i>et al.</i> {cite("zyskind2015privacy")}, Azaria <i>et al.</i> {cite("azaria2016medrec")}, and Fan <i>et al.</i> {cite("fan2020healthcare")} advocated decoupling sensitive payloads into off-chain stores while anchoring pointers or access policies on-chain. Recent legal-technical analysis by Zafar {cite("zafar2025reconciling")} examines GDPR compliance pathways including off-chain encryption, zero-knowledge proofs, and key destruction. Within India, MeitY’s National Strategy on Blockchain {cite("meity2021nsb")} advocates shared permissioned infrastructure for public service delivery, while Section 12 of the DPDP Act, 2023 {cite("india2023dpdp")} mandates correction and erasure of personal data upon valid request.</p>
+  <p>Immutable on-chain storage directly tensions with statutory rights to delete personal information. Earlier architectures by Zyskind <i>et al.</i> {cite("zyskind2015privacy")}, Azaria <i>et al.</i> {cite("azaria2016medrec")}, and Fan <i>et al.</i> {cite("fan2020healthcare")} moved sensitive payloads off-chain and stored only pointers, hashes, or access permissions on the ledger. Zafar {cite("zafar2025reconciling")} reviews technical approaches to GDPR alignment, covering off-chain encryption, zero-knowledge proofs, and cryptographic key destruction. In India, the Ministry of Electronics and Information Technology (MeitY) issued the National Strategy on Blockchain {cite("meity2021nsb")} advocating shared permissioned infrastructure for public services, while Section 12 of the DPDP Act, 2023 {cite("india2023dpdp")} entitles data principals to seek correction and erasure of personal data.</p>
 
-  <h3>D. Positioning Relative to Prior Studies</h3>
-  <p>Table I compares HM-BDI against representative prior work and our preliminary studies {cite("chaudhari2026quant", "chaudhari2026qual")} across five methodological dimensions.</p>
+  <h3>D. Positioning Against Prior Work</h3>
+  <p>Earlier benchmark papers rarely combine real multi-node Byzantine fault tests, RFC 6962 Merkle batching, statutory erasure mechanics, and distribution-free inferential statistics inside one reproducible testbed. Table I places HM-BDI alongside representative studies and our preliminary papers {cite("chaudhari2026quant", "chaudhari2026qual")}.</p>
 
   <div class="table-wrap">
     <div class="table-cap">TABLE I<br>Positioning of HM-BDI Relative to Representative Studies</div>
@@ -124,41 +126,79 @@ def build_html() -> str:
   </div>
 
   <h2>III. Proposed HM-BDI Architecture</h2>
-  <h3>A. Four-Layer System Design</h3>
-  <p>HM-BDI separates high-throughput encrypted record persistence from decentralized cryptographic integrity anchoring across four logical layers (Fig. 1): (1) an <i>Application Layer</i> emitting canonical JSON transactions across three Indian e-governance domains (<code>LAND_REGISTRY</code>, <code>EHR_AUDIT</code>, and <code>WELFARE_DBT</code>); (2) a <i>Privacy and Aggregation Middleware</i> combining per-subject AES-256-GCM encryption with Merkle batching; (3) a <i>Dual Persistence and Consensus Layer</i> pairing an off-chain indexed SQLite (WAL mode) store with <i>N</i> ∈ {{4, 7, 10}} independent TCP validator nodes and a companion Solidity <code>^0.8.20</code> EVM contract; and (4) an <i>Independent Verification Layer</i> fetching quorum-agreed Merkle roots to verify <i>O</i>(log<sub>2</sub> <i>B</i>) inclusion proofs.</p>
+  <h3>A. System Overview</h3>
+  <p>HM-BDI divides record storage from integrity verification across four architectural layers (Fig. 1). At the top, the Application Layer emits canonical JSON transactions covering three Indian e-governance domains: land parcel mutations (<code>LAND_REGISTRY</code>), ABDM-style EHR access logs (<code>EHR_AUDIT</code>), and PFMS-style welfare transfers (<code>WELFARE_DBT</code>). Below it, the Privacy and Aggregation Middleware runs two modules in sequence. A per-subject AES-256-GCM key vault encrypts payloads for DPDP §12 crypto-erasure, while the Merkle aggregation engine folds <i>B</i> canonical record digests into a single 32-byte commitment root.</p>
+  <p>The Dual Persistence and Consensus Layer stores encrypted envelopes and proof metadata off-chain in an indexed SQLite database running in write-ahead logging (WAL) mode. Only compact 32-byte Merkle roots, block headers, and Ed25519 quorum signatures are replicated across <i>N</i> ∈ {{4, 7, 10}} independent TCP validator nodes. A companion Solidity <code>^0.8.20</code> contract (<code>DataIntegrityLedger.sol</code>) is proposed for optional EVM checkpointing. Finally, the Independent Verification Layer allows auditors to fetch a quorum-agreed root from the validators and check any individual record using its <i>O</i>(log<sub>2</sub> <i>B</i>) inclusion proof, even after the corresponding subject key has been erased.</p>
 
   <div class="figure-wide">
     <img src="{f1}" alt="HM-BDI Architecture">
-    <div class="fig-cap">Fig. 1. Four-layer HM-BDI architecture decoupling off-chain encrypted relational storage (AES-256-GCM, DPDP Act 2023 §12 crypto-erasure) from on-chain RFC 6962 Merkle-root anchoring across an independent multi-node PoA/PBFT validator consortium and companion EVM settlement contract.</div>
+    <div class="fig-cap">Fig. 1. Four-layer HM-BDI architecture decoupling off-chain encrypted relational storage (AES-256-GCM, DPDP Act 2023 §12 crypto-erasure) from on-chain RFC 6962 Merkle-root anchoring across an independent multi-node PoA/PBFT validator consortium and proposed EVM settlement contract.</div>
   </div>
 
-  <h3>B. Threat Model and Cryptographic Primitives</h3>
-  <p>We evaluate five adversarial vectors: <b>A1</b> (insider single-row SQL <code>UPDATE</code> tampering), <b>A2</b> (privileged insider full-chain rewrite without validator quorum keys), <b>A3</b> (man-in-the-middle alteration in transit), <b>A4</b> (replay injection of committed <code>tx_id</code>), and <b>A5</b> (Byzantine equivocation by up to <i>f</i> = ⌊(<i>N</i> − 1)/3⌋ validators). Cryptographic primitives (SHA-256 collision resistance, Ed25519 signature unforgeability, and AES-256-GCM authenticated encryption) are assumed unbroken.</p>
+  <h3>B. Threat Model and Security Assumptions</h3>
+  <p>We evaluate five adversarial behaviors that represent realistic consortium failure modes:</p>
+  <ul>
+    <li><b>A1 (Insider Single-Row Tampering):</b> A privileged DBA alters an off-chain payload row directly via SQL <code>UPDATE</code>.</li>
+    <li><b>A2 (Insider Full-Chain Rewrite):</b> A privileged DBA modifies historical records and recomputes the entire local hash chain without access to validator quorum signing keys.</li>
+    <li><b>A3 (MITM Payload Alteration):</b> An attacker modifies a record or digest in transit between storage and auditor.</li>
+    <li><b>A4 (Replay Injection):</b> A malicious client resubmits a previously committed transaction identifier (<code>tx_id</code>).</li>
+    <li><b>A5 (Byzantine Validator Equivocation):</b> Up to <i>f</i> = ⌊(<i>N</i> − 1)/3⌋ validators refuse votes or return forged block hashes during consensus.</li>
+  </ul>
+  <p>Standard cryptographic hardness assumptions apply to SHA-256 collision resistance, Ed25519 unforgeability, and AES-256-GCM confidentiality and authenticity.</p>
 
-  <p>For a batch of <i>B</i> canonicalized records {{<i>r</i><sub>0</sub>, …, <i>r</i><sub><i>B</i>−1</sub>}} with digests <i>d<sub>i</sub></i> = SHA-256(canon(<i>r<sub>i</sub></i>)), RFC 6962 domain separation {cite("laurie2013rfc6962")} prevents second-preimage tree-forgery attacks:</p>
+  <h3>C. Domain-Separated Merkle Aggregation</h3>
+  <p>Each batch of <i>B</i> records {{<i>r</i><sub>0</sub>, …, <i>r</i><sub><i>B</i>−1</sub>}} is serialized into deterministic UTF-8 JSON with sorted keys and compact separators, then hashed to produce leaf digest <i>d<sub>i</sub></i> = SHA-256(canon(<i>r<sub>i</sub></i>)). Following RFC 6962 {cite("laurie2013rfc6962")}, distinct one-byte prefixes separate leaves from internal nodes:</p>
   <div class="eq">
     <span><i>h<sub>i</sub></i><sup>(0)</sup> = SHA-256(<code>0x00</code> ‖ <i>d<sub>i</sub></i>)</span><span class="eqnum">(1)</span>
   </div>
   <div class="eq">
     <span><i>h<sub>j</sub></i><sup>(ℓ+1)</sup> = SHA-256(<code>0x01</code> ‖ <i>h</i><sub>2<i>j</i></sub><sup>(ℓ)</sup> ‖ <i>h</i><sub>2<i>j</i>+1</sub><sup>(ℓ)</sup>)</span><span class="eqnum">(2)</span>
   </div>
-  <p>odd-width levels duplicate the trailing node. The resulting 32-byte Merkle root <i>R</i> anchors all <i>B</i> records in a single block header; verifying any individual record requires only ⌈log<sub>2</sub> <i>B</i>⌉ sibling hashes (32·⌈log<sub>2</sub> <i>B</i>⌉ bytes).</p>
+  <p>When a tree level has odd cardinality, the trailing node is duplicated before pairing. The resulting 32-byte root <i>R</i> commits the entire batch inside one consensus header. Proving membership for record <i>r<sub>i</sub></i> requires an audit path π<sub><i>i</i></sub> of ⌈log<sub>2</sub> <i>B</i>⌉ sibling hashes (32·⌈log<sub>2</sub> <i>B</i>⌉ bytes), allowing <i>O</i>(log<sub>2</sub> <i>B</i>) verification without transferring the remaining <i>B</i> − 1 records.</p>
 
-  <h3>C. DPDP Act 2023 Crypto-Erasure and Consensus</h3>
-  <p>No plaintext personally identifiable information (PII) enters the blockchain. Each data principal <i>u</i> maps to a salted non-PII token τ<sub><i>u</i></sub> = SHA-256(salt ‖ <i>u</i>). Off-chain payloads are encrypted via AES-256-GCM using a unique per-subject 256-bit key <i>K<sub>u</sub></i> with τ<sub><i>u</i></sub> bound as Additional Authenticated Data (AAD). Upon a valid Section 12 erasure request {cite("india2023dpdp")}, <i>K<sub>u</sub></i> is zeroized and purged from the vault, and a tombstone τ<sub><i>u</i></sub> is emitted via <code>recordErasureTombstone</code>. Ciphertext becomes irrecoverable while all Merkle roots and proofs remain valid.</p>
-  <p>Each validator node runs an isolated TCP server on a dedicated loopback port with its own Ed25519 keypair and SQLite ledger replica. <b>PoA (CFT)</b> collects at least ⌊<i>N</i>/2⌋ + 1 signed <code>ACK</code> votes from a round-robin leader proposal. <b>PBFT (BFT)</b> executes authenticated <i>Pre-Prepare → Prepare → Commit</i> rounds requiring 2<i>f</i> + 1 valid Ed25519 signatures per phase (<i>f</i> = ⌊(<i>N</i> − 1)/3⌋). The companion Solidity contract (<code>DataIntegrityLedger.sol</code>) mirrors this anchoring and RFC 6962 proof verification logic for optional EVM settlement.</p>
+  <h3>D. DPDP Act 2023 Crypto-Erasure Mechanism</h3>
+  <p>To comply with Section 12 erasure requests under the DPDP Act 2023 {cite("india2023dpdp")}, plaintext personally identifiable information (PII) never enters the replicated ledger. Each data principal <i>u</i> is mapped to a salted non-PII token τ<sub><i>u</i></sub> = SHA-256(salt ‖ <i>u</i>). Off-chain records are encrypted using AES-256-GCM under a unique 256-bit key <i>K<sub>u</sub></i>, binding τ<sub><i>u</i></sub> as Additional Authenticated Data (AAD). When erasure is requested, <i>K<sub>u</sub></i> is overwritten with zero bytes and deleted from the vault, and a tombstone containing only τ<sub><i>u</i></sub> is recorded via <code>recordErasureTombstone</code>. The stored ciphertext becomes irrecoverable, yet root <i>R</i> and the Merkle proofs for every record in the batch remain unchanged and verifiable.</p>
+
+  <h3>E. Multi-Node Consensus Protocol</h3>
+  <p>Each validator <i>v<sub>k</sub></i> ∈ {{0, …, <i>N</i> − 1}} runs an independent TCP socket server bound to a local loopback port with its own Ed25519 keypair and isolated SQLite ledger file. Two consensus engines were implemented and tested:</p>
+  <ul>
+    <li><b>PoA (CFT Mode):</b> A round-robin proposer signs block header <i>b<sub>h</sub></i> chained to <i>b</i><sub><i>h</i>−1</sub> through <code>prev_hash</code>. Peers validate the proposer’s Ed25519 signature and chain link before returning signed <code>ACK</code> votes. The block commits once at least <i>Q</i><sub>PoA</sub> = ⌊<i>N</i>/2⌋ + 1 valid votes arrive.</li>
+    <li><b>PBFT (BFT Mode):</b> Validators execute authenticated Pre-Prepare, Prepare, and Commit rounds, each requiring <i>Q</i><sub>PBFT</sub> = 2<i>f</i> + 1 valid Ed25519 signatures where <i>f</i> = ⌊(<i>N</i> − 1)/3⌋. Messages carrying invalid signatures or conflicting hashes from faulty replicas are discarded prior to commit.</li>
+  </ul>
+
+  <h3>F. Proposed Companion EVM Settlement Contract</h3>
+  <p>As a proposed extension for deployments that checkpoint consortium roots onto an EVM network, <code>DataIntegrityLedger.sol</code> targets Solidity <code>^0.8.20</code>. It enforces role-based access modifiers (<code>onlyAdmin</code>, <code>onlyAnchorer</code>), records batch roots through <code>anchorBatch</code>, emits non-PII erasure tombstones through <code>recordErasureTombstone</code>, and implements bit-compatible RFC 6962 proof verification in <code>verifyInclusion</code>. Because the contract is a proposed settlement artifact and not part of our local Python benchmark harness, EVM gas measurements remain future work.</p>
 
   <h2>IV. Experimental Methodology</h2>
-  <h3>A. Testbed, Workloads, and Formal Metrics</h3>
-  <p>All experiments ran on an Ubuntu Linux VM (4-vCPU Intel Xeon @ 2.00 GHz, 15 GiB RAM, Python 3.12.16, <code>cryptography</code> 50.0.2, <code>numpy</code> 2.5.5, <code>scipy</code> 1.18.1, <code>pandas</code> 3.1.2) using deterministic PRNG seeds generating balanced synthetic JSON records across <code>LAND_REGISTRY</code>, <code>EHR_AUDIT</code>, and <code>WELFARE_DBT</code>.</p>
-  <p>To resolve the metric ambiguity observed in prior preliminary work {cite("chaudhari2026quant")}—where per-transaction latency (320 ms) appeared shorter than block consensus time (1.8 s) without stating amortization—we formally separate: (1) <b>Commit Latency</b> <i>L</i><sub>tx</sub> (client submission to quorum finality, strictly satisfying <i>L</i><sub>tx</sub> ≥ <i>T</i><sub>cons</sub>); (2) <b>Consensus Round Time</b> <i>T</i><sub>cons</sub> (multi-node voting and commit broadcast); (3) <b>Amortized Consensus Time</b> <i>T</i><sub>cons</sub>/<i>B</i>; (4) <b>Throughput</b> Θ (TPS); (5) <b>On-Chain Storage Overhead</b> <i>S</i> (validator SQLite ledger bytes divided by total anchored records); and (6) <b>Verification Latency</b> <i>L</i><sub>ver</sub> (quorum root fetch plus proof verification).</p>
+  <h3>A. Testbed and Synthetic Workloads</h3>
+  <p>Benchmarks executed on an Ubuntu Linux virtual machine configured with 4 vCPUs (Intel Xeon @ 2.00 GHz), 15 GiB RAM, Python 3.12.16, <code>cryptography</code> 50.0.2, <code>numpy</code> 2.5.5, <code>scipy</code> 1.18.1, and <code>pandas</code> 3.1.2. Fixed PRNG seeds generated balanced synthetic JSON payloads across <code>LAND_REGISTRY</code>, <code>EHR_AUDIT</code>, and <code>WELFARE_DBT</code>. No real citizen data entered the experiments.</p>
 
-  <h3>B. Experimental Matrix and Statistical Protocol</h3>
-  <p>Five controlled experiments were executed: <b>Exp. 1</b> compares six architectures on loopback (0 ms, <i>n</i> = 30 trials × 32 records/trial); <b>Exp. 2</b> scales <i>N</i> ∈ {{4, 7, 10}} for PoA and PBFT (<i>B</i> ∈ {{1, 32}}) under 5 ms/hop symmetric inter-city RTT (<i>n</i> = 30); <b>Exp. 3</b> sweeps Merkle batch size <i>B</i> ∈ {{1, 4, 8, 16, 32, 64}} on PBFT (<i>N</i> = 7, 5 ms/hop, <i>n</i> = 30); <b>Exp. 4</b> disconnects <i>k</i> ∈ {{0,…,5}} real validator sockets (15 trials per point); and <b>Exp. 5</b> executes attacks A1–A5 (20 trials each) plus DPDP §12 crypto-erasure auditing. We report mean ± SD, 95% confidence intervals, Welch’s <i>t</i>-test, Mann–Whitney <i>U</i>, Cohen’s <i>d</i>, one-way ANOVA (<i>F</i>, η<sup>2</sup>), Pearson <i>r</i>, Spearman ρ, and OLS regression.</p>
+  <h3>B. Formal Metric Definitions</h3>
+  <p>In our earlier Ganache study {cite("chaudhari2026quant")}, transaction latency (320 ms) was reported below block consensus time (1.8 s) without clarifying amortization. To remove that ambiguity, we define six strictly separated metrics:</p>
+  <ul>
+    <li><b>Commit Confirmation Latency (<i>L</i><sub>tx</sub>, ms):</b> Elapsed time from client submission of a record or batch until <i>Q</i> validators commit the block, satisfying <i>L</i><sub>tx</sub> = <i>T</i><sub>prep</sub> + <i>T</i><sub>cons</sub> + <i>T</i><sub>persist</sub> ≥ <i>T</i><sub>cons</sub>.</li>
+    <li><b>Consensus Round Time (<i>T</i><sub>cons</sub>, ms):</b> Duration spent exchanging consensus votes and broadcasting the finalized block.</li>
+    <li><b>Amortized Consensus Time (<i>T</i><sub>cons</sub>/<i>B</i>, ms/tx):</b> Per-record share of consensus round time under batch size <i>B</i>.</li>
+    <li><b>Throughput (Θ, TPS):</b> Committed records divided by elapsed commit duration.</li>
+    <li><b>On-Chain Storage Overhead (<i>S</i>, bytes/record):</b> Validator SQLite ledger size divided by total anchored records.</li>
+    <li><b>Verification Latency (<i>L</i><sub>ver</sub>, ms):</b> Time to query the validator quorum for a block root and validate an audit proof.</li>
+  </ul>
+
+  <h3>C. Experimental Matrix and Statistical Protocol</h3>
+  <p>Five reproducible suites were executed:</p>
+  <ol>
+    <li><b>Exp. 1 (Loopback Comparison, 0 ms):</b> Tests six configurations across <i>n</i> = 30 trials (32 records/trial): Unprotected RDBMS, Local Hash-Chain RDBMS, PoA (<i>N</i> = 7, <i>B</i> = 1), PBFT (<i>N</i> = 7, <i>B</i> = 1), HM-BDI PoA (<i>N</i> = 7, <i>B</i> = 32), and HM-BDI PBFT (<i>N</i> = 7, <i>B</i> = 32).</li>
+    <li><b>Exp. 2 (Inter-City RTT Scalability, 5 ms/hop):</b> Evaluates PoA and PBFT for <i>N</i> ∈ {{4, 7, 10}} and <i>B</i> ∈ {{1, 32}} (<i>n</i> = 30 trials each), injecting a symmetric 5 ms per-hop TCP delay to approximate regional Indian data-center links.</li>
+    <li><b>Exp. 3 (Batch-Size Sweep):</b> Varies <i>B</i> ∈ {{1, 4, 8, 16, 32, 64}} on PBFT (<i>N</i> = 7, 5 ms/hop, <i>n</i> = 30 trials each).</li>
+    <li><b>Exp. 4 (Crash Fault Tolerance):</b> Closes <i>k</i> ∈ {{0, …, 5}} real validator TCP sockets across single-node RDBMS (<i>N</i> = 1) and PoA/PBFT (<i>N</i> ∈ {{4, 7, 10}}, 15 trials per operating point).</li>
+    <li><b>Exp. 5 (Security and DPDP Erasure):</b> Executes attacks A1–A5 (20 trials each) and validates end-to-end DPDP §12 crypto-erasure plus post-erasure Merkle verification.</li>
+  </ol>
+  <p>Summary statistics include mean, standard deviation (SD), and 95% <i>t</i>-confidence intervals. Group comparisons use Welch’s two-sample <i>t</i>-test (which avoids equal-variance assumptions), the non-parametric Mann-Whitney <i>U</i> test, Cohen’s <i>d</i>, and one-way ANOVA (<i>F</i> and η<sup>2</sup>). Scaling trends report Pearson <i>r</i>, Spearman ρ, and ordinary least-squares (OLS) regression slopes and <i>R</i><sup>2</sup>.</p>
 
   <h2>V. Results and Statistical Analysis</h2>
   <h3>A. Experiment 1: Architecture Comparison (Loopback)</h3>
-  <p>Table II and Fig. 2 summarize performance across all six architectures. Centralized SQLite baselines deliver 14,080.2 ± 1,867.4 TPS (unprotected) and 12,540.6 ± 1,019.5 TPS (local hash-chain) at 0.07–0.08 ms commit latency, confirming the fundamental overhead of distributed consensus relative to unreplicated single-host storage. Unbatched consensus (<i>B</i> = 1) limits PoA and PBFT to 35.0 ± 3.1 and 25.6 ± 1.9 TPS, respectively, at 445.7 bytes/record on-chain. Enabling HM-BDI Merkle batching (<i>B</i> = 32) with AES-256-GCM crypto-erasure increases PoA throughput <b>26.9×</b> (942.7 ± 92.8 TPS) and PBFT throughput <b>29.9×</b> (765.4 ± 57.8 TPS), while cutting on-chain storage by <b>96.2%</b> (17.1 bytes/record). Crucially, <i>L</i><sub>tx</sub> strictly exceeds <i>T</i><sub>cons</sub> across every distributed configuration (e.g., 41.98 vs. 32.18 ms for HM-BDI PBFT; 1.01 ms/tx amortized).</p>
+  <p>Table II and Fig. 2 present loopback measurements across 30 trials per architecture. Single-host SQLite baselines reach 14,080.2 ± 1,867.4 TPS (unprotected) and 12,540.6 ± 1,019.5 TPS (local hash-chain) with sub-millisecond commit times (0.07–0.08 ms), showing the intrinsic cost of network replication and consensus.</p>
+  <p>Unbatched consensus (<i>B</i> = 1) restricts PoA to 35.0 ± 3.1 TPS and PBFT to 25.6 ± 1.9 TPS, consuming 445.7 bytes/record on each validator ledger. Turning on HM-BDI Merkle batching (<i>B</i> = 32) together with AES-256-GCM encryption raises PoA throughput 26.9× to 942.7 ± 92.8 TPS and PBFT throughput 29.9× to 765.4 ± 57.8 TPS. On-chain storage drops by 96.2% to 17.1 bytes/record. Across all distributed trials, <i>L</i><sub>tx</sub> exceeds <i>T</i><sub>cons</sub> as defined: HM-BDI PBFT records <i>L</i><sub>tx</sub> = 41.98 ms versus <i>T</i><sub>cons</sub> = 32.18 ms, yielding an amortized consensus share of 1.01 ms/record.</p>
 
   <div class="table-wide">
     <div class="table-cap">TABLE II<br>Experiment 1: Performance Comparison Across Architectures (Loopback 0 ms, <i>n</i> = 30 Trials, 32 Records/Trial)</div>
@@ -179,19 +219,28 @@ def build_html() -> str:
 
   <div class="fig-box">
     <img src="{f2}" alt="Experiment 1 Benchmark">
-    <div class="fig-cap">Fig. 2. Experiment 1 results (loopback, <i>n</i> = 30, 95% CI): (a) write throughput (log scale); (b) total commit latency (<i>L</i><sub>tx</sub>) vs. amortized consensus time (<i>T</i><sub>cons</sub>/<i>B</i>).</div>
+    <div class="fig-cap">Fig. 2. Experiment 1 results (loopback, <i>n</i> = 30 trials, 95% CI error bars): (a) write throughput on a logarithmic scale showing the 26.9×–29.9× batching gain, and (b) total commit latency (<i>L</i><sub>tx</sub>) separated from amortized consensus time (<i>T</i><sub>cons</sub>/<i>B</i>).</div>
   </div>
 
-  <p>Inferential hypothesis tests confirm decisive differences across architectures: one-way ANOVA on throughput yields <i>F</i>(5, 174) = 1,766.28, <i>p</i> = 4.66×10<sup>−147</sup>, η<sup>2</sup> = 0.981; ANOVA on blockchain commit latency yields <i>F</i>(3, 116) = 100.11, <i>p</i> = 4.76×10<sup>−32</sup>, η<sup>2</sup> = 0.721. Pairwise Welch’s tests confirm: PBFT (<i>B</i> = 1) vs. Unprotected RDBMS latency (<i>t</i>(29.00) = 67.87, <i>p</i> = 1.64×10<sup>−33</sup>, <i>d</i> = 17.52); HM-BDI PBFT vs. unbatched PBFT throughput (<i>t</i>(29.06) = 70.08, <i>p</i> = 5.71×10<sup>−34</sup>, <i>U</i> = 900.0, <i>p</i> = 3.02×10<sup>−11</sup>, <i>d</i> = 18.09); HM-BDI PBFT vs. HM-BDI PoA throughput quantifying Byzantine safety overhead (<i>t</i>(48.56) = −8.89, <i>p</i> = 9.39×10<sup>−12</sup>, <i>d</i> = −2.29); and HM-BDI PBFT quorum verification (12.33 ms) vs. local hash-chain scan (0.23 ms; <i>t</i>(29.09) = 68.50, <i>p</i> = 1.04×10<sup>−33</sup>, <i>d</i> = 17.69), reflecting live multi-node TCP quorum root fetching.</p>
+  <p>Inferential tests verify that these differences exceed sampling noise:</p>
+  <ul>
+    <li>One-way ANOVA on throughput across all six architectures gives <i>F</i>(5, 174) = 1,766.28, <i>p</i> = 4.66×10<sup>−147</sup>, η<sup>2</sup> = 0.981.</li>
+    <li>One-way ANOVA on commit latency across the four blockchain configurations gives <i>F</i>(3, 116) = 100.11, <i>p</i> = 4.76×10<sup>−32</sup>, η<sup>2</sup> = 0.721.</li>
+    <li>Comparing PBFT (<i>B</i> = 1) against Unprotected RDBMS latency yields Welch’s <i>t</i>(29.00) = 67.87, <i>p</i> = 1.64×10<sup>−33</sup>, Mann-Whitney <i>U</i> = 900.0 (<i>p</i> = 3.02×10<sup>−11</sup>), and Cohen’s <i>d</i> = 17.52.</li>
+    <li>Comparing HM-BDI PBFT (<i>B</i> = 32) against unbatched PBFT (<i>B</i> = 1) throughput yields <i>t</i>(29.06) = 70.08, <i>p</i> = 5.71×10<sup>−34</sup>, <i>U</i> = 900.0 (<i>p</i> = 3.02×10<sup>−11</sup>), and <i>d</i> = 18.09.</li>
+    <li>Quantifying Byzantine safety overhead, HM-BDI PBFT (<i>B</i> = 32) trails HM-BDI PoA (<i>B</i> = 32) throughput with <i>t</i>(48.56) = −8.89, <i>p</i> = 9.39×10<sup>−12</sup>, <i>U</i> = 43.0 (<i>p</i> = 1.86×10<sup>−9</sup>), and <i>d</i> = −2.29.</li>
+    <li>Quorum-backed verification in HM-BDI PBFT (12.33 ms) is slower than local hash-chain scanning (0.23 ms, <i>t</i>(29.09) = 68.50, <i>p</i> = 1.04×10<sup>−33</sup>, <i>d</i> = 17.69). That 12.1 ms overhead arises directly from live multi-node TCP quorum root queries.</li>
+  </ul>
 
   <h3>B. Experiment 2: Inter-City WAN Scalability</h3>
-  <p>Under 5 ms/hop inter-city delay (Table III, Fig. 3), commit latency grows linearly with validator count <i>N</i> for PoA (<i>B</i> = 1: slope 2.69 ms/node, <i>r</i> = +0.9422, <i>R</i><sup>2</sup> = 0.8877, <i>p</i> = 1.47×10<sup>−43</sup>), HM-BDI PoA (<i>B</i> = 32: slope 2.30 ms/node, <i>r</i> = +0.8906, <i>R</i><sup>2</sup> = 0.7931), and PBFT (<i>B</i> = 1: slope 3.26 ms/node, <i>r</i> = +0.9291, <i>R</i><sup>2</sup> = 0.8633). At <i>N</i> = 7, HM-BDI PBFT (<i>B</i> = 32) experienced a transient VM scheduling spike (63.03 ± 42.47 ms), depressing OLS linearity (<i>r</i> = +0.2954, <i>R</i><sup>2</sup> = 0.0873, <i>p</i> = 0.0047) while retaining strong monotonic rank scaling (Spearman ρ = +0.7931, <i>p</i> = 1.21×10<sup>−20</sup>)—illustrating the value of pairing parametric and non-parametric tests.</p>
+  <p>Fig. 3 and Table III examine scaling across <i>N</i> ∈ {{4, 7, 10}} under a simulated 5 ms/hop inter-city delay. Unbatched PoA latency increases from 28.19 ± 1.21 ms at <i>N</i> = 4 to 44.33 ± 3.48 ms at <i>N</i> = 10. Over the same node range, unbatched PBFT rises from 40.52 ± 2.81 ms to 60.09 ± 3.66 ms. OLS regression indicates strong linear growth for PoA (<i>B</i> = 1: 2.69 ms/node, <i>r</i> = +0.9422, <i>R</i><sup>2</sup> = 0.8877, <i>p</i> = 1.47×10<sup>−43</sup>), HM-BDI PoA (<i>B</i> = 32: 2.30 ms/node, <i>r</i> = +0.8906, <i>R</i><sup>2</sup> = 0.7931, <i>p</i> = 7.46×10<sup>−32</sup>), and PBFT (<i>B</i> = 1: 3.26 ms/node, <i>r</i> = +0.9291, <i>R</i><sup>2</sup> = 0.8633, <i>p</i> = 8.64×10<sup>−40</sup>).</p>
+  <p>At <i>N</i> = 7, HM-BDI PBFT (<i>B</i> = 32) encountered a transient scheduling spike on the shared host VM (mean = 63.03 ms, SD = 42.47 ms). That outlier pulled down linear fit quality (<i>r</i> = +0.2954, <i>R</i><sup>2</sup> = 0.0873, <i>p</i> = 0.0047), whereas rank correlation stayed strongly monotonic (Spearman ρ = +0.7931, <i>p</i> = 1.21×10<sup>−20</sup>). Reporting both parametric and distribution-free measures exposes host noise without hiding variance.</p>
 
   <div class="table-wrap">
-    <div class="table-cap">TABLE III<br>Experiment 2: Inter-City WAN Scalability (5 ms/hop, <i>n</i> = 30)</div>
+    <div class="table-cap">TABLE III<br>Experiment 2: Inter-City WAN Scalability (5 ms/hop, <i>n</i> = 30 Trials)</div>
     <table class="ieee-table">
       <thead>
-        <tr><th class="l">Config.</th><th><i>N</i>=4 (ms/TPS)</th><th><i>N</i>=7 (ms/TPS)</th><th><i>N</i>=10 (ms/TPS)</th><th>Slope / ρ</th></tr>
+        <tr><th class="l">Config.</th><th><i>N</i>=4 Lat./TPS</th><th><i>N</i>=7 Lat./TPS</th><th><i>N</i>=10 Lat./TPS</th><th>Slope / ρ</th></tr>
       </thead>
       <tbody>
         <tr><td class="l">PoA (<i>B</i>=1)</td><td>28.2 / 35.5</td><td>36.5 / 27.5</td><td>44.3 / 22.7</td><td>2.69 / 0.94</td></tr>
@@ -204,17 +253,17 @@ def build_html() -> str:
 
   <div class="fig-box">
     <img src="{f3}" alt="Experiment 2 WAN Scalability">
-    <div class="fig-cap">Fig. 3. Experiment 2 WAN scalability (5 ms/hop, <i>N</i> ∈ {{4, 7, 10}}, 95% CI): (a) commit latency with OLS <i>R</i><sup>2</sup>; (b) write throughput (log scale).</div>
+    <div class="fig-cap">Fig. 3. Experiment 2 WAN scalability (5 ms/hop, <i>N</i> ∈ {{4, 7, 10}}, 95% CI): (a) commit latency with OLS <i>R</i><sup>2</sup> values, and (b) write throughput on a logarithmic scale.</div>
   </div>
 
   <h3>C. Experiment 3: Merkle Batch-Size Trade-Off</h3>
-  <p>Sweeping <i>B</i> from 1 to 64 on HM-BDI PBFT (<i>N</i> = 7, 5 ms/hop; Table IV, Fig. 4) produces near-linear throughput scaling (<i>r</i> = +0.9976, <i>R</i><sup>2</sup> = 0.9952, slope = 16.78 TPS/record; ANOVA <i>F</i>(5, 174) = 8,105.12, <i>p</i> = 4.85×10<sup>−204</sup>, η<sup>2</sup> = 0.996). Raising <i>B</i> 64-fold adds only 19.0% batch latency (49.74 → 59.21 ms) while delivering a <b>53.6× throughput boost</b> (20.2 → 1,083.0 TPS), <b>98.4% storage savings</b> (545.5 → 8.5 bytes/record), and compact 192-byte proofs (6 SHA-256 hashes).</p>
+  <p>Sweeping <i>B</i> from 1 to 64 on HM-BDI PBFT (<i>N</i> = 7, 5 ms/hop) produces nearly linear throughput scaling (<i>r</i> = +0.9976, <i>R</i><sup>2</sup> = 0.9952, slope = 16.78 TPS/record, ANOVA <i>F</i>(5, 174) = 8,105.12, <i>p</i> = 4.85×10<sup>−204</sup>, η<sup>2</sup> = 0.996). Table IV and Fig. 4 detail the trade-off. Moving from <i>B</i> = 1 to <i>B</i> = 64 raises total batch commit time by only 19.0% (49.74 to 59.21 ms) because SHA-256 hashing and Merkle construction cost far less than three network voting rounds. Over the same sweep, throughput climbs 53.6× (20.2 to 1,083.0 TPS), amortized latency drops 53.5× (49.74 to 0.93 ms/tx), and on-chain validator storage shrinks 98.4% (545.5 to 8.5 bytes/record). Audit path size grows only logarithmically to 6 hashes (192 bytes) at <i>B</i> = 64.</p>
 
   <div class="table-wrap">
-    <div class="table-cap">TABLE IV<br>Experiment 3: Batch-Size Sweep (PBFT <i>N</i>=7, 5 ms/hop, <i>n</i>=30)</div>
+    <div class="table-cap">TABLE IV<br>Experiment 3: Merkle Batch-Size Sweep (PBFT <i>N</i>=7, 5 ms/hop, <i>n</i>=30)</div>
     <table class="ieee-table">
       <thead>
-        <tr><th><i>B</i></th><th>TPS</th><th>Batch (ms)</th><th>Amort. (ms)</th><th>B/rec</th><th>Proof (H/B)</th></tr>
+        <tr><th><i>B</i></th><th>TPS</th><th>Batch (ms)</th><th>Amort. (ms)</th><th>B/rec</th><th>Proof (H / B)</th></tr>
       </thead>
       <tbody>
         <tr><td>1</td><td>20.2</td><td>49.74</td><td>49.74</td><td>545.5</td><td>0 / 0</td></tr>
@@ -229,36 +278,47 @@ def build_html() -> str:
 
   <div class="fig-box">
     <img src="{f4}" alt="Experiment 3 Batch Trade-Off">
-    <div class="fig-cap">Fig. 4. Experiment 3 batch-size trade-off (<i>N</i> = 7 PBFT, 5 ms/hop): (a) throughput vs. amortized latency per record; (b) on-chain storage reduction vs. <i>O</i>(log<sub>2</sub> <i>B</i>) Merkle proof size.</div>
+    <div class="fig-cap">Fig. 4. Experiment 3 batch-size trade-off (<i>N</i> = 7 PBFT, 5 ms/hop): (a) throughput vs. amortized latency per record, and (b) on-chain storage reduction vs. <i>O</i>(log<sub>2</sub> <i>B</i>) Merkle proof growth.</div>
   </div>
 
-  <h3>D. Experiments 4 &amp; 5: Fault Tolerance, Security, and Erasure</h3>
-  <p>Fig. 5(a) confirms exact theoretical crash fault-tolerance cutoffs across real TCP socket disconnections (15 trials per point): single-node RDBMS drops to 0% availability at <i>k</i> = 1; PoA sustains 100% availability up to <i>f</i><sub>CFT</sub> = ⌊(<i>N</i> − 1)/2⌋ (<i>k</i> ≤ 1, 3, 4 for <i>N</i> = 4, 7, 10); and PBFT sustains 100% up to <i>f</i><sub>BFT</sub> = ⌊(<i>N</i> − 1)/3⌋ (<i>k</i> ≤ 1, 2, 3 for <i>N</i> = 4, 7, 10).</p>
-  <p>Fig. 5(b) shows attack detection/resilience rates (20 trials each): Unprotected RDBMS fails A1, A2, A3, and A5 (0%), stopping only replay (A4: 100%) via primary-key uniqueness. Local Hash-Chain RDBMS catches naive edits (A1, A3: 100%) and replays (A4: 100%), yet fails completely against privileged full-chain rewrite (A2: 0%) and host compromise (A5: 0%). Both PoA and HM-BDI PBFT achieve <b>100% across A1–A5</b>, with PBFT additionally guaranteeing Byzantine safety against equivocating validators via two authenticated voting phases.</p>
-  <p>For the <b>DPDP Act 2023 §12 crypto-erasure validation</b>, off-chain records were decryptable prior to key zeroization (<code>True</code>) and irrecoverable afterward (<code>False</code>), zero PII resided on-chain (<code>False</code>), and post-erasure Merkle inclusion audits remained valid (<code>True</code>, verified in <b>5.10 ms</b>).</p>
+  <h3>D. Experiments 4 &amp; 5: Fault Tolerance, Security, and DPDP Erasure</h3>
+  <p>Fig. 5(a) traces commit availability across 15 trials per point as live validator sockets are shut down. Single-node RDBMS falls from 100% to 0% at <i>k</i> = 1. PoA reproduces the expected CFT cutoff <i>f</i><sub>CFT</sub> = ⌊(<i>N</i> − 1)/2⌋, sustaining 100% availability at <i>k</i> ≤ 1 (<i>N</i> = 4), <i>k</i> ≤ 3 (<i>N</i> = 7), and <i>k</i> ≤ 4 (<i>N</i> = 10) before dropping to 0%. PBFT reproduces the stricter BFT cutoff <i>f</i><sub>BFT</sub> = ⌊(<i>N</i> − 1)/3⌋, remaining available through <i>k</i> ≤ 1 (<i>N</i> = 4), <i>k</i> ≤ 2 (<i>N</i> = 7), and <i>k</i> ≤ 3 (<i>N</i> = 10).</p>
+  <p>Attack outcomes across 20 trials per scenario appear in Fig. 5(b). Unprotected RDBMS stopped only replay submissions (A4: 100%) through primary-key uniqueness and failed A1, A2, A3, and A5 (0%). Adding local hash chaining caught naive row edits (A1: 100%), in-transit tampering (A3: 100%), and replays (A4: 100%), yet failed completely under privileged full-chain rewrite (A2: 0%) and single-host failure (A5: 0%). Both PoA (<i>N</i> = 7, <i>B</i> = 1) and HM-BDI PBFT (<i>N</i> = 7, <i>B</i> = 32) reached 100% across A1–A5. Note the distinction in trust assumptions: PoA resisted two corrupted validators here only because the proposer stayed honest, whereas PBFT enforces safety against arbitrary equivocation across two authenticated voting rounds whenever at least 2<i>f</i> + 1 validators remain honest.</p>
+  <p>The DPDP Act 2023 §12 crypto-erasure experiment passed every functional check. Records decrypted successfully before key zeroization (<code>True</code>) and failed decryption afterward (<code>False</code>). Inspection confirmed no plaintext PII on the validator ledgers (<code>False</code>), and quorum-backed Merkle inclusion auditing still succeeded after key destruction (<code>True</code>, latency 5.10 ms).</p>
 
   <div class="fig-box">
     <img src="{f5}" alt="Experiment 4 and 5 Security">
-    <div class="fig-cap">Fig. 5. (a) Empirical crash fault tolerance confirming theoretical CFT (<i>f</i> &lt; <i>N</i>/2) and BFT (<i>f</i> &lt; <i>N</i>/3) thresholds (minor vertical offsets separate overlapping curves); (b) adversarial detection/resilience heatmap (<i>n</i> = 20 trials/cell).</div>
+    <div class="fig-cap">Fig. 5. (a) Experiment 4 empirical crash fault tolerance confirming theoretical CFT (<i>f</i> &lt; <i>N</i>/2) and BFT (<i>f</i> &lt; <i>N</i>/3) cutoffs (minor vertical offsets separate overlapping curves), and (b) Experiment 5 adversarial attack detection/resilience heatmap (<i>n</i> = 20 trials per cell).</div>
   </div>
 
   <h2>VI. Discussion and Limitations</h2>
-  <p>Our empirical results reinforce that blockchain should augment—not replace—relational databases {cite("dinh2017blockbench", "wust2018need")}. For Indian e-governance platforms under MeitY’s National Strategy on Blockchain {cite("meity2021nsb")}, batch sizes <i>B</i> ∈ [32, 64] strike an effective operating point: 560–1,083 TPS under PBFT at 5 ms/hop latency, under 18 bytes/record on-chain, and sub-200-byte inclusion proofs. Intra-ministry consortia requiring only crash resilience benefit from PoA’s ~1.23×–1.4× throughput edge over PBFT (942.7 vs. 765.4 TPS; <i>p</i> = 9.39×10<sup>−12</sup>), whereas multi-agency or dispute-prone registries (e.g., land mutations, inter-bank welfare audits) warrant PBFT.</p>
-  <p>Compared to our earlier studies {cite("chaudhari2026quant", "chaudhari2026qual")}, HM-BDI eliminates single-process Ganache simulation limitations, formally reconciles commit latency vs. consensus round time, reports full parametric and non-parametric inferential statistics, and technically resolves the DPDP §12 erasure–immutability tension highlighted qualitatively by practitioners.</p>
-  <p><b>Limitations:</b> (1) Although validators ran independent TCP servers and SQLite files, single-VM hosting caused minor CPU contention (the <i>N</i> = 7 PBFT outlier in Exp. 2); multi-region cloud deployment is needed for production extrapolation. (2) Companion EVM gas costs for <code>DataIntegrityLedger.sol</code> were not measured live due to absence of a local Solidity compiler. (3) The prototype uses round-robin leader rotation without full PBFT view-change recovery, and the key vault should be hardened with HSMs or threshold MPC in production. (4) Workloads are synthetic; evaluation on anonymized institutional traces remains future work.</p>
+  <h3>A. Security and Performance Trade-Offs</h3>
+  <p>These measurements support earlier observations that distributed ledgers should complement rather than replace relational engines {cite("dinh2017blockbench", "wust2018need")}. HM-BDI retains indexed SQLite query performance off-chain while adding quorum-anchored integrity checks at manageable batch latency. Under MeitY’s National Strategy on Blockchain {cite("meity2021nsb")}, batch sizes between <i>B</i> = 32 and <i>B</i> = 64 suit district-scale land-mutation logs or hospital EHR audit trails. At 5 ms/hop latency, PBFT sustains 560 to 1,083 TPS with under 18 bytes/record on-chain and proof sizes below 200 bytes. For intra-departmental consortia exposed mainly to crash faults, PoA runs roughly 1.23× to 1.43× faster than PBFT (942.7 vs. 765.4 TPS on loopback, <i>p</i> = 9.39×10<sup>−12</sup>). Multi-agency registries facing contested records or insider collusion require PBFT.</p>
 
-  <h2>VII. Conclusion and Future Work</h2>
-  <p>We presented <b>HM-BDI</b>, a privacy-compliant hybrid blockchain framework combining off-chain AES-256-GCM encrypted relational storage, RFC 6962 domain-separated Merkle-batch anchoring, Ed25519-authenticated PoA/PBFT consensus, and a companion Solidity settlement contract. Across five reproducible experiments, Merkle batching boosts PBFT throughput 29.9× on loopback (25.6 → 765.4 TPS) and reaches 1,083.0 TPS at <i>B</i> = 64 under 5 ms/hop inter-city delay while reducing on-chain storage by 96.2%–98.4%. Adversarial tests achieve 100% detection/resilience across insider tampering, chain rewriting, MITM alteration, replay injection, and 2-of-7 Byzantine faults, while preserving DPDP Act 2023 §12 erasure compliance and 5.10 ms post-erasure auditability. Future work will benchmark HM-BDI against Hyperledger Fabric v2.5+ and EVM Layer-2 rollups on a multi-cloud Kubernetes testbed, measure Solidity gas costs, and integrate threshold key management and zero-knowledge compliance proofs.</p>
+  <h3>B. Comparison with Our Preliminary Studies</h3>
+  <p>Compared with our earlier drafts {cite("chaudhari2026quant", "chaudhari2026qual")}, this revision removes single-process Ganache emulation in favor of isolated TCP validators and separate ledger files. It separates <i>L</i><sub>tx</sub> from <i>T</i><sub>cons</sub> and <i>T</i><sub>cons</sub>/<i>B</i>, publishes exact parametric and non-parametric test statistics alongside raw CSV logs, and pairs qualitative privacy observations from {cite("chaudhari2026qual")} with a tested DPDP §12 crypto-erasure workflow.</p>
+
+  <h3>C. Limitations and Threats to Validity</h3>
+  <p>Four constraints bound how broadly these results generalize:</p>
+  <ol>
+    <li><b>Single-Host Execution:</b> Validators ran separate TCP servers and SQLite files on one 4-vCPU VM. CPU scheduling contention produced the <i>N</i> = 7 PBFT outlier in Exp. 2, so multi-region cloud benchmarks remain necessary before production sizing.</li>
+    <li><b>Uncompiled Companion Contract:</b> <code>DataIntegrityLedger.sol</code> is authored against Solidity <code>^0.8.20</code> specifications mirroring the Python verifier. Neither <code>solc</code> compilation nor live EVM gas profiling was executed in this container because no Solidity compiler was installed.</li>
+    <li><b>Leader Rotation and Key Custody:</b> The prototype rotates leaders in round-robin order without full PBFT view-change recovery after a crashed or equivocating primary. Likewise, the AES-256-GCM key vault acts as a single logical trust anchor in software and would require HSM isolation or threshold key management in production.</li>
+    <li><b>Synthetic Workloads:</b> All records were generated synthetically for repeatability. Testing on anonymized operational logs from public agencies remains open work.</li>
+  </ol>
+
+  <h2>VII. Conclusion</h2>
+  <p>HM-BDI separates encrypted off-chain relational persistence from quorum-anchored Merkle commitments so public-sector and enterprise databases can resist privileged tampering without violating statutory erasure rights. Experimental evaluation on independent TCP validator nodes confirmed that RFC 6962 batch aggregation turns permissioned PBFT from an unbatched bottleneck into a practical audit anchor exceeding 1,000 TPS at <i>B</i> = 64 under regional network delay, while cutting per-record ledger storage below 10 bytes and retaining 5.10 ms post-erasure verification. Immediate next steps include multi-cloud Kubernetes trials against Hyperledger Fabric v2.5+ and EVM Layer-2 rollups, gas profiling of <code>DataIntegrityLedger.sol</code>, PBFT view-change recovery, and threshold-custody key destruction.</p>
 
   <div class="decl-block">
     <h2>Acknowledgments</h2>
-    <p>The authors thank the Department of Computer Science, Mahakaushal University, Jabalpur, for institutional support, and acknowledge the maintainers of the open-source ecosystem (<code>cryptography</code>, SQLite, NumPy, SciPy, pandas, Matplotlib, and <code>python-docx</code>) and public standards—IETF RFC 6962 {cite("laurie2013rfc6962")}, MeitY’s National Strategy on Blockchain {cite("meity2021nsb")}, and India’s DPDP Act, 2023 {cite("india2023dpdp")}—that enabled this reproducible study.</p>
+    <p>The authors thank the Department of Computer Science, Mahakaushal University, Jabalpur, for institutional support. We also acknowledge the maintainers of the open-source Python and scientific software stack (<code>cryptography</code>, SQLite, NumPy, SciPy, pandas, Matplotlib, and <code>python-docx</code>) along with public technical and statutory specifications including IETF RFC 6962 {cite("laurie2013rfc6962")}, MeitY’s National Strategy on Blockchain {cite("meity2021nsb")}, and India’s DPDP Act, 2023 {cite("india2023dpdp")}.</p>
     <h2>Funding</h2>
     <p>This research received no external funding.</p>
     <h2>Author Contributions</h2>
-    <p>Conceptualization, methodology, software implementation (multi-node PoA/PBFT engine, cryptographic utilities, companion Solidity contract, and benchmarking harness), experimental execution, formal statistical analysis, visualization, and writing—original draft preparation were performed by the first author (C. H. Narottam). Supervision, conceptual guidance, methodology validation, interpretation of results, and writing—review and editing were carried out by the second author (A. Nigam). All authors have read and approved the final version of the manuscript.</p>
+    <p>Conceptualization, methodology, software implementation (multi-node PoA/PBFT engine, cryptographic utilities, companion Solidity contract, and benchmarking harness), experimental execution, formal statistical analysis, visualization, and original draft writing were performed by the first author (C. H. Narottam). Supervision, conceptual guidance, methodology validation, interpretation of results, and review and editing were carried out by the second author (A. Nigam). Both authors read and approved the final manuscript.</p>
     <h2>Data Availability Statement</h2>
-    <p>The synthetic workload generator, raw experimental CSV/JSON benchmark logs, inferential statistical scripts, figure generators, companion Solidity contract (<code>contracts/DataIntegrityLedger.sol</code>), automated CI tests (<code>tests/test_smoke.py</code>), and manuscript build files generated during this study are publicly available under the MIT License in the project repository: <a href="https://github.com/hemantch09/HM-BDI-Blockchain-Integrity" style="word-break:normal;">https://github.com/hemantch09/HM-BDI-Blockchain-Integrity</a>. No real citizen or personal data were collected or used; all experimental payloads are deterministically generated synthetic records.</p>
+    <p>The synthetic workload generator, raw experimental CSV and JSON benchmark logs, statistical scripts, figure generators, proposed Solidity contract (<code>contracts/DataIntegrityLedger.sol</code>), automated CI tests (<code>tests/test_smoke.py</code>), and manuscript build scripts are openly available under the MIT License at <a href="https://github.com/hemantch09/HM-BDI-Blockchain-Integrity" style="word-break:normal;">https://github.com/hemantch09/HM-BDI-Blockchain-Integrity</a>. No real citizen or personal data were collected or used in this study.</p>
     <h2>Conflicts of Interest</h2>
     <p>The authors declare no conflict of interest.</p>
   </div>
@@ -273,23 +333,23 @@ def build_html() -> str:
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>HM-BDI — IEEE Format Research Paper</title>
+<title>HM-BDI: IEEE Format Research Paper</title>
 <style>
   @page {{
     size: letter;
-    margin: 0.48in 0.52in 0.52in 0.52in;
+    margin: 0.45in 0.48in 0.46in 0.48in;
     @bottom-center {{
       content: counter(page);
       font-family: "Liberation Serif", "Times New Roman", Times, serif;
-      font-size: 8.5pt;
+      font-size: 8.2pt;
       color: #333;
     }}
   }}
   * {{ box-sizing: border-box; }}
   body {{
     font-family: "Liberation Serif", "Times New Roman", Times, Georgia, serif;
-    font-size: 8.55pt;
-    line-height: 1.19;
+    font-size: 8.0pt;
+    line-height: 1.13;
     color: #111;
     margin: 0;
     padding: 0;
@@ -298,8 +358,8 @@ def build_html() -> str:
   }}
   .title-block {{
     text-align: center;
-    margin-bottom: 10pt;
-    padding-bottom: 7pt;
+    margin-bottom: 8pt;
+    padding-bottom: 5pt;
     border-bottom: 1px solid #999;
   }}
   .journal-bar {{
@@ -307,31 +367,31 @@ def build_html() -> str:
     letter-spacing: 0.8pt;
     color: #444;
     text-transform: uppercase;
-    margin-bottom: 6pt;
+    margin-bottom: 5pt;
     border-bottom: 0.6pt solid #bbb;
-    padding-bottom: 3pt;
+    padding-bottom: 2.5pt;
   }}
   h1 {{
-    font-size: 17.5pt;
+    font-size: 17pt;
     font-weight: bold;
-    line-height: 1.15;
-    margin: 4pt 16pt 7pt 16pt;
+    line-height: 1.13;
+    margin: 3pt 16pt 5pt 16pt;
     text-align: center;
     color: #000;
   }}
   .authors {{
-    font-size: 10.5pt;
+    font-size: 10.2pt;
     margin-bottom: 2pt;
     color: #111;
   }}
   .affil {{
-    font-size: 8.2pt;
+    font-size: 8.0pt;
     font-style: italic;
     color: #333;
   }}
   .repo-bar {{
-    font-size: 7.7pt;
-    margin-top: 3pt;
+    font-size: 7.6pt;
+    margin-top: 2.5pt;
     color: #222;
   }}
   a {{
@@ -347,25 +407,25 @@ def build_html() -> str:
     page-break-inside: avoid;
   }}
   .decl-block h2 {{
-    margin: 5.5pt 0 2pt 0;
+    margin: 4.5pt 0 1.5pt 0;
   }}
   .decl-block p {{
     text-indent: 0;
-    font-size: 7.85pt;
-    line-height: 1.16;
-    margin: 0 0 2.5pt 0;
+    font-size: 7.55pt;
+    line-height: 1.12;
+    margin: 0 0 2.0pt 0;
   }}
   .two-col {{
     column-count: 2;
     column-gap: 0.22in;
   }}
   .abstract-box {{
-    margin-bottom: 8pt;
-    font-size: 8.2pt;
-    line-height: 1.22;
+    margin-bottom: 6pt;
+    font-size: 7.9pt;
+    line-height: 1.17;
   }}
   .abstract-box p {{
-    margin: 0 0 4.5pt 0;
+    margin: 0 0 3.5pt 0;
     text-indent: 0;
   }}
   .abs-lead {{
@@ -373,61 +433,61 @@ def build_html() -> str:
     font-style: italic;
   }}
   .keywords {{
-    font-size: 8.0pt;
+    font-size: 7.75pt;
   }}
   h2 {{
-    font-size: 9.2pt;
+    font-size: 8.9pt;
     font-weight: normal;
     font-variant: small-caps;
     letter-spacing: 0.4pt;
     text-align: center;
-    margin: 9pt 0 4pt 0;
+    margin: 6.5pt 0 2.8pt 0;
     break-after: avoid;
     page-break-after: avoid;
   }}
   h3 {{
-    font-size: 8.6pt;
+    font-size: 8.3pt;
     font-weight: normal;
     font-style: italic;
-    margin: 6pt 0 2.5pt 0;
+    margin: 4.5pt 0 1.8pt 0;
     text-align: left;
     break-after: avoid;
     page-break-after: avoid;
   }}
   p {{
-    margin: 0 0 4.2pt 0;
-    text-indent: 11pt;
+    margin: 0 0 3.0pt 0;
+    text-indent: 10pt;
   }}
   p.dropcap {{
     text-indent: 0;
   }}
   p.dropcap::first-letter {{
     float: left;
-    font-size: 26pt;
+    font-size: 24pt;
     line-height: 0.82;
     padding-right: 3pt;
     padding-top: 2pt;
     font-weight: bold;
   }}
-  ol {{
-    margin: 2pt 0 4.5pt 0;
-    padding-left: 14pt;
-    font-size: 8.4pt;
+  ol, ul {{
+    margin: 1.5pt 0 3.2pt 0;
+    padding-left: 13pt;
+    font-size: 7.85pt;
   }}
-  ol li {{
-    margin-bottom: 2.2pt;
+  ol li, ul li {{
+    margin-bottom: 1.5pt;
   }}
   code {{
     font-family: "Liberation Mono", "Courier New", monospace;
-    font-size: 7.4pt;
+    font-size: 7.1pt;
   }}
   .eq {{
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin: 3.5pt 4pt;
+    margin: 2.5pt 4pt;
     padding: 0 4pt;
-    font-size: 8.4pt;
+    font-size: 8.0pt;
     break-inside: avoid;
   }}
   .eq span:first-child {{
@@ -435,29 +495,29 @@ def build_html() -> str:
     text-align: center;
   }}
   .eqnum {{
-    font-size: 8.2pt;
+    font-size: 7.9pt;
   }}
   .figure-wide, .table-wide {{
     column-span: all;
-    margin: 7pt 0 8pt 0;
+    margin: 4pt 0 5pt 0;
     text-align: center;
     break-inside: avoid;
     page-break-inside: avoid;
   }}
   .figure-wide img {{
-    width: 96%;
+    width: 85%;
     height: auto;
     display: block;
     margin: 0 auto 2pt auto;
   }}
   .fig-box {{
-    margin: 6pt 0 7pt 0;
+    margin: 4pt 0 4.5pt 0;
     text-align: center;
     break-inside: avoid;
     page-break-inside: avoid;
   }}
   .fig-box img {{
-    width: 100%;
+    width: 90%;
     height: auto;
     display: block;
     margin: 0 auto 2pt auto;
@@ -511,14 +571,14 @@ def build_html() -> str:
   ol.refs {{
     list-style: none;
     padding-left: 0;
-    margin: 3pt 0 0 0;
-    font-size: 7.1pt;
-    line-height: 1.18;
+    margin: 2pt 0 0 0;
+    font-size: 6.7pt;
+    line-height: 1.12;
   }}
   ol.refs li {{
-    padding-left: 17pt;
-    text-indent: -17pt;
-    margin-bottom: 2.2pt;
+    padding-left: 16pt;
+    text-indent: -16pt;
+    margin-bottom: 1.4pt;
     text-align: left;
     word-break: break-word;
   }}
